@@ -1,5 +1,53 @@
-# Mummy
+# Jyoti
 
-A birth chart and numerology project. The first milestone covers Kundli and numerology. Vastu is reserved for the final phase.
+Jyoti is a mobile-friendly React and TypeScript workspace for an astrologer consulting with one client at a time. The working name can change. The current release supports Kundli and numerology in English and Hindi. Vastu is reserved for the last phase.
 
-[Antigravity’s task list and editing boundaries](docs/ANTIGRAVITY.md)
+## Run locally
+
+Use Node.js 22.12 or newer and npm. From this repository, run the following commands.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite. A fictional sample opens first. Choose **New client** to start a consultation. Enter the recorded local time and select a city, or enter exact coordinates and an IANA time zone. For numerology alone, use **Date only for numerology**. Choose the pencil to edit a record. Switch sections to keep working with the same client. Choose **Print** to print the active report or use the browser's Save as PDF option.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+The build goes into `dist/`. Serve it over local HTTP or HTTPS. Opening the HTML file directly will prevent the city lookup and module loading from working.
+
+## What works
+
+- **Astrology** includes Lagna (D1), Navamsha (D9), Dashamsha (D10) and Moon charts in North or South Indian layouts. Choose a planet to highlight its house and see its lords and aspects.
+- **Birth Panchang** includes Tithi, Vara, Nakshatra and Pada, Yoga and Karana. The report also checks five Pancha Mahapurusha placement rules and shows the Vimshottari Mahadashas. Expand a period for its Antardashas.
+- **Numerology** shows Moolank, Bhagyank, Chaldean name number for a Latin spelling, the Indian digit grid, a year-ending reduction and personal year and month with calculation steps.
+- **Client book** supports opt-in saving, search, editing and deletion on this browser. The built-in city index also works with several previous city names.
+
+## Handling client information
+
+Calculations run in the browser. There is no account, server database or analytics. The browser loads local app assets, fonts and a bundled city list. It searches the list on the device. A new client stays in memory until the user chooses to save. Reloading returns to the sample. Use **Clients** to reopen a saved record.
+
+Saved names and birth details use unencrypted local storage, accessible to anyone with the same browser profile on this origin. Clearing site data removes saved records. Use a private browser profile or leave saving off on shared machines. Printed copies and exported PDFs remain under the practitioner's control. Keep personal examples and private lessons outside this public repository.
+
+## Methods and limitations
+
+Read the [calculation notes](docs/CALCULATIONS.md) for conventions, checks and accuracy limits. Settings are provisional until practitioner review. Verify borderline placements and Dasha dates independently. The current release reports calculations and rule matches. Predictive readings and remedies are outside this release.
+
+## Team workflow
+
+Codex maintains the engines, reviewed data, client editor, chart components, integration and automated tests. [Antigravity's four tasks](docs/ANTIGRAVITY.md) cover a glossary, wording review, print styling and manual checks. Use separate checkouts and pull requests to avoid overlapping edits.
+
+## Data and credits
+
+City data comes from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local index selects names, coordinates and time zones, uses ASCII names when available, adds administrative region labels and sorts by population. It covers a subset of places. For smaller towns use manual entry. To rebuild, download `cities15000.zip` and `admin1CodesASCII.txt` from the [GeoNames export](https://download.geonames.org/export/dump/) and run the command below.
+
+```sh
+python3 scripts/build-places.py /path/to/cities15000.zip /path/to/admin1CodesASCII.txt
+```
+
+Astronomical positions use [Astronomy Engine](https://github.com/cosinekitty/astronomy) by Don Cross. See its [MIT license](public/astronomy-engine-license.txt). Vite emits other dependency notices in `dist/licenses.md`.

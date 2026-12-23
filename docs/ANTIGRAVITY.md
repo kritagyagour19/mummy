@@ -1,6 +1,16 @@
 # Antigravity handoff
 
-Run the shared app locally. Start from the latest working `main` after the calculators land. Use your own checkout and branch `antigravity/ui-support`, then open a pull request to `main`. If someone has already started that branch, check out their work before editing.
+Run the shared app locally with Node.js 22.12 or newer. Start from the latest `main` in a separate checkout. Open a pull request from `antigravity/ui-support` to `main` with your changes. The first checkout can use the commands below.
+
+```sh
+git clone https://github.com/kritagyagour19/mummy.git mummy-antigravity
+cd mummy-antigravity
+git switch -c antigravity/ui-support
+npm ci
+npm run dev
+```
+
+If the branch already exists on GitHub, use `git switch --track origin/antigravity/ui-support` in the new checkout instead of creating a branch.
 
 ## Your four tasks
 
