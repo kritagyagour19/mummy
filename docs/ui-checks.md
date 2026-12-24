@@ -1,63 +1,127 @@
-# UI, Responsive & Keyboard Verification Report
+# UI, Responsive, Functional, and Print Checks
 
-Manual and automated browser checks across **Astrology** (Kundli, Planetary positions, Panchang, Vimshottari Dasha, Baladi Avastha, Navatara Chakra), **Numerology** (Digit grid, Calculations, Grid planes), navigation, and both client entry modes at **360px, 390px, 768px, and 1440px** widths in **English** and **Hindi (`हिन्दी`)**.
+UI, responsive, functional, and A4 PDF print verification for **Jyoti** on branch `antigravity/ui-support` (merged with `origin/main` commit `96b0535`).
 
----
+## 1. Test Scope & Fictional Clients
 
-## Test Environment & Fictional Entries
+All checks were performed in English and Hindi against the local Vite dev server using fictional client records only:
 
-* **Browsers:**
-  * Chromium / Blink `Chrome/152.0.7977.167` (`Antigravity/2.39.0` on macOS 10.15.7) — interactive checks across all four viewport widths, English & Hindi UI, keyboard flows, and form tests.
-  * Google Chrome (macOS headless `--print-to-pdf`, A4 portrait) — verified rendered Save-as-PDF output (`src/presentation/print.css`).
-* **Fictional Entries Used:**
-  * `Ananya Sharma` (built-in sample: `1992-08-14`, `10:35`, `Jaipur, Rajasthan, India`)
-  * `Rohan Verma` (`1995-04-12`, `14:20:00`, `Jaipur, Rajasthan, India` / `Bijaipur, Madhya Pradesh, India`)
-  * `Meera Kapoor` (`2000-03-02`, date-only numerology entry)
-  * `Aarav Sharma` (`1999-11-11`, multi-digit repeat entry: `11111`, `999`)
+- **Sample client:** `Ananya Sharma` (`14 Aug 1992`, `10:35 AM`, `Jaipur, Rajasthan, India`)
+- **Created full-details client:** `Rohan Verma` (`12 Apr 1995`, `14:20:00`, `Jaipur, Rajasthan, India`)
+- **Date-only client (missing time and place):** `Meera Kapoor` (`2 Mar 2000`, time and birthplace omitted)
 
 ---
 
-## Responsive Viewport Matrix (`360`, `390`, `768`, `1440` px)
+## 2. Responsive Layout Matrix (`320`–`1440` px, English & Hindi)
 
-| Width | Screens & Tables Checked | Overflow (`scrollWidth > innerWidth`) | Actual Layout Result |
-| --- | --- | --- | --- |
-| **360 × 800** *(Small Mobile)* | Astrology (EN/HI: Kundli, 5-col Positions, Panchang, Dasha, Baladi Avastha, 4-col Navatara Chakra), Numerology (EN/HI: 3×3 Grid with `11111`, Calculations, 1-col Grid planes), `New client`, `Clients` | **0px overflow** | Nav wraps cleanly to row 2; `Print` + `New client` fit side-by-side; Highlights stack 2×2; `Baladi Avastha` and `Navatara Chakra` stack cleanly; long Hindi Nakshatra buttons (`पूर्वा फाल्गुनी`, `उत्तराषाढ़ा`, `पूर्वाभाद्रपद`) fit inside `77–80px` cells at `42px` height without overlap; `Grid planes` renders 1 column cleanly; dialogs fit at `338.4px`. |
-| **390 × 844** *(Mobile)* | Both sections (EN/HI), `New client`, `Clients` | **0px overflow** | 2×2 Highlights, full-width Kundli SVG, 5-col Positions, 4-col Dasha, stacked Baladi + Navatara (`85px` cells), 1-col Grid planes, and period pickers (`179.3px`) fit cleanly; dialogs fit at `366.6px`. |
-| **768 × 1024** *(Tablet)* | Both sections (EN/HI), `New client`, `Clients` | **0px overflow** | Nav wraps cleanly to row 2; Highlights render as 4 columns; single-column `.reports` stacks Kundli (`480×480`) over Positions, Panchang over Dasha, and Baladi over Navatara; `Grid planes` shifts to 2 columns; dialogs fit at `490px`. |
-| **1440 × 900** *(Desktop)* | Both sections (EN/HI), `Expand chart`, `Chart key`, `New client`, `Edit birth details`, `Clients` | **0px overflow** | Single-row header; 4-col Highlights; 2-col `.reports`, `.reports.lower`, `.natal-details .reports`, and 2-col `Grid planes` align cleanly without clipping. |
+Tested at six viewport widths across `Astrology` (`Calculations` + all 5 `Predictions` tabs) and `Numerology` (`Calculations` + `Grid planes` + `Predictions`) plus dialogs (`New client`, `Edit birth details`, `Clients`):
 
----
+| Viewport | Overflow (EN & HI) | Layout & Readability Notes |
+| --- | --- | --- |
+| `320 × 568` | `0px` | Single-column flow across Kundli, Birth Panchang, Dasha, Predictions cards, Transits, Digit grid, Grid planes, and Calculations. `Navatara Chakra` star columns (`1–9`, `10–18`, `19–27`) narrow to `70px / 70px / 67px` (`4px` gap), wrapping longer names (`Purva Bhadrapada`, `पूर्वाभाद्रपद`) inside `42px` rows. |
+| `360 × 800` | `0px` | Clean stacking; readable typography; `.passage-dates` expands cleanly without clipping. |
+| `390 × 844` | `0px` | Balanced spacing across Kundli SVG, tables, Predictions, and Numerology; second-row topic pills (`Combinations`, `Transits`) sit at `40px` height vs `60.3–61.2px` on row 1. |
+| `768 × 1024` | `0px` | Tablet multi-column panels align cleanly; `Dasha outlook` `<select>` current option checkmark wraps onto a second line inside its `36px` control box; `.window-controls .text-btn` (`Current` / `वर्तमान`) stays at `h=34px` (`w=48.6px` EN / `w=35px` HI). |
+| `1024 × 768` | `0px` | Desktop 2-column grids render cleanly across Calculations, Grid planes, and Predictions; `Dasha outlook` `<select>` checkmark line-wrap persists. |
+| `1440 × 900` | `0px` | Wide desktop layout centered cleanly with balanced whitespace; `Mahadasha` `Starts` / `आरम्भ` header misalignment remains visible on screen (`12 Apr 1995` at `x=980.9..1138.9` with `Starts` positioned to the left of the column). |
 
-## Functional & Keyboard Flow Checks (Steps, Expected, Actual)
-
-| Area | Steps Tested | Expected Result | Actual Result |
-| --- | --- | --- | --- |
-| **Top Navigation & Language** | `Tab` through header (`Astrology`, `Numerology`, disabled `Vastu`, `Clients`, `Language`), activate via `Enter`/`Space`; switch `English` ↔ `हिन्दी`. | `Tab` skips disabled `Vastu`; `Enter`/`Space` switches active section; UI language updates immediately. | **Pass.** `Tab` skips disabled `Vastu`; `Enter`/`Space` updates `aria-current="page"`; English and Hindi switch across all panels and new tables. |
-| **Chart Switcher & Diagram Toggle** | On Astrology, switch `<select>` across `Lagna (D1)`, `Navamsha (D9)`, `Dashamsha (D10)`, and `Moon chart`; toggle `North Indian` / `South Indian` via click and `Space`; click/keyboard `Enter` on planet rows; open/close `Expand chart` & `Chart key` (`Escape`). | Chart SVG and `Planetary positions` update per view while `Baladi Avastha` stays D1; row highlight toggles `.detail-row`; `Escape` closes modals and restores focus. | **Pass** *(with minor Chromium select note: `ArrowDown` alone on closed `<select>` requires `Enter`/selection in macOS Chromium)*. `Baladi Avastha` stayed locked to `D1` (`Sun Cancer 27° 54′ Bala`). Caution banner (`Within 0.02° of a stage boundary · Jupiter`) verified on `Ananya Sharma` (`Leo 24° 00′`). |
-| **Nakshatra Selector & Navatara Chakra** | Change `<select aria-label="Find a Nakshatra">` (`Purva Phalguni`, `Purva Bhadrapada`, `Rohini`); click and `Tab` + `Enter`/`Space` on star buttons (`Swati`, `पूर्वाभाद्रपद`, `उत्तराषाढ़ा`); toggle `"Print Baladi Avastha and Navatara on a second page"` via click and `Space`. | `.tara-summary`, active button `aria-pressed`, and Tara row highlight update without changing the natal starting star; checkbox toggles print inclusion class. | **Pass.** Both the dropdown and table star buttons synchronized `.tara-summary` and row highlight cleanly in English and Hindi across `360–1440` px. |
-| **City Search (`New client` / `Edit`)** | Open `New client`, enter `Rohan Verma`, `1995-04-12`, `14:20:00`, focus `#city`, type `"Jaipur"`, wait for `#cityOptions`, press `ArrowDown` once, then press `Enter` once. Also test `Escape` on open `#cityOptions`. | `Escape` closes only the listbox; `Enter` selects the highlighted city (`Bijaipur, Madhya Pradesh, India`) and keeps the modal open for review/save toggle. | **Bug Found (`#1` below).** `Escape` closed only the listbox, **but pressing `Enter` selected the highlighted city AND immediately submitted and closed the modal**. |
-| **Date-Only Entry & Editing** | Open `New client`, check `Date only for numerology` (`Space`), submit `Meera Kapoor` (`2000-03-02`), inspect Numerology (`Moolank 2`, `Bhagyank 7`, `0 / 8 complete`), switch to `Astrology` tab, click `Add time and place`, add time + city or toggle `Enter coordinates`, and save. | Date-only entry hides time/place, opens Numerology, and shows `Complete the birth details` on Astrology; `Edit birth details` restores full Kundli once time/place are added. | **Pass** *(minor focus note `#4` below)*. Manual `Enter coordinates` toggle also verified (`Place name`, `Latitude`, `Longitude`, `IANA time zone`). |
-| **Numerology, Period Pickers & Grid Planes** | Switch target month (`December` → `March`) and year (`2026` → `2027`); check 3×3 grid, Calculations, and 8 `Grid planes` (`Mind` through `Golden Yog`) in EN and HI; test `Clients` search & 2-step delete on `Meera Kapoor`. | `Personal year` and `Personal month` recalculate; `Grid planes` remains unaffected by month/year changes; client delete removes record cleanly. | **Pass.** `Personal year` & `Personal month` updated (`5→6`, `→8`), `Grid planes` stayed `1 / 8 complete` on sample, and `Clients` search/delete worked cleanly. |
-| **A4 Print / Save-as-PDF** | Render A4 portrait PDF via Google Chrome (`--print-to-pdf`) on default sample, and inspect `src/presentation/print.css` rules across `NatalDetails`, `GridPlanes`, and open `dialog`. | Only active report prints on 1 A4 page (optional Page 2 for `Baladi Avastha` + `Navatara Chakra` when checked); vector grayscale legibility across charts, digits, stage ranges, and settings. | **Pass.** Chrome Save-as-PDF (`refined_astro_v2.pdf`) outputs 1 crisp grayscale A4 page with vector Kundli SVG, 4-col Highlights dividers, aligned `Starts`/`Ends` Dasha header, and clean settings footer. |
+Across all six widths (`320`, `360`, `390`, `768`, `1024`, `1440`) and both languages, expanded `.passage-dates` transit lists, dialog modals, and multi-column grids maintained `0px` horizontal document overflow.
 
 ---
 
-## Issues Reported for Codex Integration
+## 3. Functional Flow Verification
 
-1. **[Functional / Keyboard Bug] `Enter` in `CitySearch` submits the parent modal form (`src/presentation/ClientEditor.tsx`)**
-   * **Observed:** Pressing `ArrowDown` then `Enter` while `#cityOptions` is open selects the highlighted place (`Bijaipur, Madhya Pradesh, India`) **and immediately submits/closes the modal**, before the user can review coordinates or check `Save this client in this browser`.
-   * **Expected:** `Enter` while the listbox is open should select the city and close `#cityOptions` without submitting the `<form>`.
+| Flow | Result | Observed Behaviour |
+| --- | --- | --- |
+| **New client (full data)** | Pass (mouse) / Bug (Enter) | Created `Rohan Verma` (`1995-04-12`, `14:20:00`, `Jaipur, Rajasthan, India`). Recalculated chart (`Gemini` Ascendant, `Leo` Moon, `Purva Phalguni`, `Venus` Mahadasha) and Numerology (`Moolank 3 · Jupiter`, `Bhagyank 4 · Rahu`, `Name number 7`). See Bug #1 for `ArrowDown + Enter` submission. |
+| **Date-only client fallback** | Pass | Created `Meera Kapoor` (`2000-03-02`) without time/place. Kundli rendered the missing-time/place notice with working `Add time and place` CTA; Numerology still calculated `Moolank 2 · Moon`, `Bhagyank 7 · Ketu`, digit grid, and `Grid planes`. |
+| **Edit, Search, Save & Delete client** | Partial | Edited `Rohan Verma` time/place, saved in browser storage, filtered in `Clients`, switched back, and deleted cleanly. Sample `Ananya Sharma` disappears from `Clients` while another client is saved/active (Bug #7). |
+| **Birthplace search** | Partial | Typing `Jaipur` returned matching cities and mouse selection populated coordinates and timezone accurately; keyboard `ArrowDown + Enter` auto-submitted the modal (Bug #1). |
+| **Astrology charts & styles** | Pass | Switched between `Lagna (D1)`, `Navamsha (D9)`, `Dashamsha (D10)`, and `Moon`, and toggled `North Indian` ↔ `South Indian`; positions/tables updated without visual regressions. |
+| **Dasha navigation** | Pass | Tested `<`, `>`, `Dasha outlook` `<select>`, `Current`, and expanding Mahadasha rows to inspect Antardasha subperiods. Switching Dasha periods updated `Overview`, `Education`, `Relationships`, and `Transits`, while keeping `Combinations` fixed to natal D1 placements as expected. |
+| **Transit Natal references & dates** | Pass | Switched all 6 options (`Ruler’s sign`, `Ruler’s Nakshatra`, `5th house`, `5th lord’s sign`, `9th house`, `9th lord’s sign`) and toggled `All dates` / `Show less` on multi-date rows. Target signs/Nakshatras and passage timestamps updated cleanly. |
+| **Hide / Show calculations** | Pass | Verified across Astrology `Overview`, `Education`, `Relationships`, `Combinations`, `Transits`, and Numerology `Predictions`: `.insight-basis` calculation traces hid immediately while period date ranges, timezone (`Asia/Kolkata`), active topic context, transit reference (`.print-only` in print), and all transit dates remained intact. |
+| **Numerology predictions & pickers** | Pass | Tested Numerology `Predictions` (`Year and month` + `Birth patterns`) and updated `Target month` / `Target year` selectors; personal year/month headings and card compatibility explanations updated cleanly. |
+| **Language switch (`EN` ↔ `HI`)** | Pass | Toggled `English` ↔ `हिन्दी` across Astrology Calculations, `Baladi Avastha`, `Navatara Chakra`, all 5 Astrology Predictions tabs, Numerology Calculations + `Grid planes`, Numerology Predictions, and modals; numerals, labels, and chart tokens switched consistently. |
 
-2. **[Layout / Alignment Bug] `"Starts"` / `"आरम्भ"` column header is misaligned on screen (`src/presentation/Astrology.tsx`)**
-   * **Observed:** In `.period.header-row`, `{t('Starts', 'आरम्भ')}` is a bare text node (`<span>Mahadasha</span><span />{t('Starts', 'आरम्भ')}<span>Ends</span>`). Because `.period > :nth-child(n + 3) { text-align: right; }` only matches element nodes, `"Starts"` / `"आरम्भ"` stays left-aligned on screen above right-aligned dates.
-   * **Note:** `src/presentation/print.css` aligns `"Starts"` / `"आरम्भ"` for A4 print (`text-align: right` on `.period.header-row`), while `Astrology.tsx` still needs a `<span>` wrapper for interactive screen view.
+---
 
-3. **[Visual Bug] Double dropdown arrows on `<select>` controls in Chromium `152` (`src/presentation/app.css`)**
-   * **Observed:** In Chromium `152`, the Language selector, `Chart type` selector, `Target month`/`Target year` pickers, and `Find a Nakshatra` selector render both a native `▼` triangle and the custom `<ChevronDown />` icon side by side despite `appearance: none;`.
+## 4. A4 PDF & Print Formatting Verification (`src/presentation/print.css`)
 
-4. **[Accessibility / Focus Polish] Initial focus mismatch in `Edit birth details` (`src/presentation/Modal.tsx` / `ClientEditor.tsx`)**
-   * **Observed:** Clicking `Add time and place` from the missing-details screen opens `Edit birth details` with initial focus on the `Close` (`×`) button instead of the first input or modal heading.
+Verified by exporting real A4 portrait PDFs via headless Chrome (`Page.printToPDF` with `preferCSSPageSize: true` and `printBackground: true`):
 
-5. **[Internationalization / Label Polish] Remaining minor strings (`src/data/terms.ts`, `src/presentation/NatalDetails.tsx`)**
-   * Profile birth time prints English `AM` / `PM` in Hindi mode (`10:35 AM`).
-   * `Baladi Avastha` translates as `बाल्यादि अवस्था` (`Balyadi`) in Hindi, and `Shukla` resolves via `yogas[23]` rather than an explicit Paksha key next to `Krishna`. See `docs/label-review.md` for the full copy table.
+- **Kundli Calculations (EN & HI):** Prints on a single clean A4 page retaining the purple, cream, and gold visual identity (soft purple-cream `.highlights` banner with gold vertical dividers, `#fffaf1`/`#b8763e` cream-gold SVG chart, purple badges). App header, footer, modal UI, chart toolbars, and Antardasha expansions are hidden for print. `Starts` / `आरम्भ` aligns properly above the start-date column in print.
+- **Kundli + Second-Page Details (`Include in print`):** Clean 2-page A4 report; `Baladi Avastha` (D1) and `Navatara Chakra` move onto Page 2 with `Janma` row highlight intact and legible degree/stage notes.
+- **Astrology Predictions (all 5 topics):**
+  - `Overview`, `Education`, `Relationships`, `Combinations`, and `Transits` each render cleanly on A4 in color while staying high-contrast if printed in grayscale.
+  - Active topic button renders as a clean underlined section heading (gold accent border); cream/gold `.reading-range` banner remains visible even when `Hide calculations` is active.
+  - `.insight-basis` calculation trails remain readable with gold left rules when calculations are shown, and are cleanly omitted when `Hide calculations` is active.
+  - **Transits:** Shows active topic (`Transits`), period & timezone, transit reference (including `.print-only` reference when `Hide calculations` is active), and full expanded `.passage-dates` lists even if collapsed on screen. Tightening transit row spacing and adding `break-inside: avoid` on `.transit-row:not(:has(.passage-dates))` eliminated an earlier Page 2 overflow where `All three together` separated from `No shared interval in this period` across a page break; `Transits` now fits on a single crisp A4 page for the sample chart while still allowing long multi-year `.passage-dates` lists to break row-by-row when needed.
+- **Numerology (`Calculations` + `Grid planes`) & `Predictions` (EN & HI):** Both print on a single clean A4 page with warm cream/peach digit cells, purple count badges, 2-column `Grid planes`, and period interpretations.
+
+---
+
+## 5. Bugs & Recommended Improvements (Outside Assigned Files)
+
+All items below live outside Antigravity's assigned files (`src/presentation/print.css`, `docs/glossary.md`, `docs/label-review.md`, `docs/ui-checks.md`) and are documented for Codex / core maintainers:
+
+### Bug 1 — `CitySearch` `ArrowDown + Enter` immediately submits `New client` modal as `Unsaved`
+- **Location:** [src/presentation/ClientEditor.tsx#L80-L83](src/presentation/ClientEditor.tsx#L80-L83)
+- **Steps to reproduce:**
+  1. Open `New client`, enter a name and birth date, and type `Jaipur` in the birthplace search box.
+  2. Press `ArrowDown` to highlight an option in `#cityOptions`, then press `Enter`.
+- **Observed behaviour:** `onKeyDown` calls `e.preventDefault()` and selects the city, yet the `<form>` still submits and closes the modal immediately without saving (`Unsaved` client created, bypassing the `"Save this client in this browser"` checkbox and `Save` flow). Selecting via mouse click behaves properly without submitting.
+- **Expected behaviour:** Pressing `Enter` while choosing from the open `#cityOptions` listbox should select the highlighted city, close `#cityOptions`, and keep the `New client` dialog open so the user can review details and explicitly save.
+
+### Bug 2 — `Mahadasha` `Starts` / `आरम्भ` column header misaligned on screen
+- **Location:** [src/presentation/Astrology.tsx#L53-L58](src/presentation/Astrology.tsx#L53-L58)
+- **Steps to reproduce:**
+  1. View `Astrology` → `Calculations` → `Vimshottari Dasha` on any viewport (`320px` through `1440px`), in English or Hindi.
+- **Observed behaviour:** `.period.header-row` is a 4-column grid (`span`, `span`, bare text node `{t('Starts', 'आरम्भ')}`, `span`), leaving `Starts` / `आरम्भ` as an unstyled bare text node aligned left of the `12 Apr 1995` start-date column (e.g., at `320px`, `12 Apr 1995` spans `x=145.5..221.7` while `Starts` sits between `99.6` and `226.4`; at `1440px`, `12 Apr 1995` spans `x=980.9..1138.9` with `Starts` to its left).
+- **Expected behaviour:** Wrap `{t('Starts', 'आरम्भ')}` in a `<span>` matching `{t('Ends', 'समाप्ति')}` so the 4 grid cells align consistently on both screen and print (`print.css` includes a print-only alignment workaround via `text-align: right` and `span:first-of-type`).
+
+### Bug 3 — Stylesheet import order and conflicting `@media print` block in `predictions.css`
+- **Location:** [src/main.tsx#L6-L9](src/main.tsx#L6-L9), [src/presentation/predictions.css#L184-L230](src/presentation/predictions.css#L184-L230), [src/presentation/predictions.css#L527-L606](src/presentation/predictions.css#L527-L606)
+- **Observed behaviour:** `src/main.tsx` imports `print.css` before `predictions.css`, while `predictions.css` defines duplicate `@media print` blocks forcing `color: black` / `#333` / `#555`. Equal-specificity rules in `print.css` lose the cascade to `predictions.css`.
+- **Workaround & recommendation:** `src/presentation/print.css` currently prefixes prediction and transit selectors with `main ...` (and pairs `main .passage-dates` with `main .passage-dates[hidden]`) to override `predictions.css` cleanly. Recommend moving `import './presentation/print.css'` last in `src/main.tsx` and consolidating all `@media print` styling into `src/presentation/print.css`.
+
+### Bug 4 — `Dasha outlook` `<select>` current option checkmark wraps onto a second line on tablet/desktop
+- **Location:** `src/presentation/Predictions.tsx` / `src/presentation/predictions.css`
+- **Steps to reproduce:** Open `Astrology` → `Predictions` at `768px`, `1024px`, or `1440px` and inspect the `Dasha outlook` `<select>` box showing the current period (`Saturn / Saturn · 2026 ✓` / `शनि / शनि · 2026 ✓`).
+- **Observed behaviour:** The `✓` wraps onto a second line inside the `36px`-tall select box.
+- **Expected behaviour:** Keep the active `<select>` label on a single line (or use a cleaner indicator such as `(Current)` / flexible height) without clipping.
+
+### Bug 5 — Double dropdown arrows and top-aligned text inside `<select>` controls
+- **Location:** Global form `<select>` styling in `src/presentation/app.css`, `details.css`, `predictions.css`
+- **Steps to reproduce:** Inspect `Language`, `Chart type`, `Dasha outlook`, `Find a Nakshatra`, `Transit reference`, and Numerology `Target month` / `Target year` in Chromium across viewports.
+- **Observed behaviour:** Native OS dropdown chevrons overlap custom CSS background arrows or appear doubled, and text sits slightly top-aligned inside the control box.
+- **Expected behaviour:** Normalize `appearance: none` / `-webkit-appearance: none` cleanly where custom arrows are used, or rely on native styling consistently with vertical centering.
+
+### Bug 6 — Touch targets below `44 × 44 px` on mobile and tablet
+- **Location:** `src/presentation/app.css`, `src/presentation/predictions.css`
+- **Observed measurements:**
+  - `.window-controls .icon-btn`: `35 × 35 px`
+  - `.window-controls .text-btn` (`Current` / `वर्तमान`): `h=34px` (`w=48.6px` EN / `w=35px` HI at `768px`)
+  - `.actions button`: `h=40px` (`<=390px`), `h=43px` (`>=768px`)
+  - `.reading-topics button` (`Combinations`, `Transits` on row 2 at `<=390px`): `h=40px` (while row 1 buttons wrap to `60.3–61.2px`)
+- **Expected behaviour:** Ensure all interactive mobile/tablet controls meet a minimum `44 × 44 px` hit target (`min-height: 44px; min-width: 44px;`).
+
+### Bug 7 — Sample client `Ananya Sharma` is inaccessible in `Clients` once another client is active
+- **Steps to reproduce:** Create or activate another client (`Rohan Verma`), then open the `Clients` modal and search for `Ananya` or `Sample`.
+- **Observed behaviour:** `Clients` shows `"No matching clients."`, leaving no way to switch back to the built-in sample client unless the user deletes saved client state.
+- **Expected behaviour:** Keep a pinned `Load sample client` option or list `Ananya Sharma` (`Sample`) inside `Clients` for quick demonstration and comparison.
+
+### Bug 8 — `Edit birth details` focuses the `Close` (`×`) button instead of the first form field
+- **Steps to reproduce:** Open a date-only client (`Meera Kapoor`) and click `Add time and place` (or `Edit` from any view).
+- **Observed behaviour:** Initial keyboard focus lands on the dialog `Close` (`×`) button rather than the first input (`Name` or missing `Birth time` field).
+- **Expected behaviour:** Move initial modal focus to the relevant editable field (or missing field when triggered via `Add time and place`).
+
+### Bug 9 — Switching `Astrology` ↔ `Numerology` preserves `Predictions` sub-tab unexpectedly
+- **Steps to reproduce:** Switch to `Astrology` → `Predictions`, then click `Numerology` in the top navigation.
+- **Observed behaviour:** Clicking `Numerology` opens directly into `Numerology predictions` instead of `Calculations`.
+- **Expected behaviour:** Decide whether `Calculations` / `Predictions` view mode is intentionally shared across modules or should default to `Calculations` when changing primary sections, and make it consistent.
+
+### Bug 10 — `Navatara Chakra` 3-column star table wraps tightly at `320px`
+- **Steps to reproduce:** Open `Astrology` → `Calculations` → `Navatara Chakra` at `320 × 568 px`.
+- **Observed behaviour:** Columns `1–9`, `10–18`, and `19–27` narrow to `70px`, `70px`, and `67px` (`4px` gap), forcing long Nakshatra names (`Purva Bhadrapada`, `पूर्वाभाद्रपद`) to wrap awkwardly across two lines inside `42px` rows.
+- **Recommended improvement:** Adjust `Tara` column width slightly, allow `overflow-x: auto` on narrowest `<360px` viewports, or stack star groups cleanly below `360px`.
