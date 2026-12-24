@@ -9,6 +9,8 @@ Use Node.js 22.12 or newer. The following commands set up a new checkout for Ant
 ```sh
 git clone --branch antigravity/ui-support https://github.com/kritagyagour19/mummy.git mummy-antigravity
 cd mummy-antigravity
+git fetch origin
+git merge origin/main
 npm ci
 npm run dev -- --port 5174
 ```
@@ -25,6 +27,15 @@ The separate port lets Codex run the main app on 5173 at the same time. Only use
 | Test navigation and forms | `docs/ui-checks.md` | Record browser, width, steps, expected and actual results. Try 360, 390, 768 and 1440 pixels. Check keyboard access, city search, date-only entry, editing, the chart switcher and the Nakshatra selector. |
 
 Use only those four files. Report any issue that needs other changes. Keep source material, client details, reports and credentials out of the public repository. Leave calculation code, datasets, components, packages and deployment settings to Codex.
+
+## Predictions follow-up
+
+Before testing, merge the latest `origin/main` into your support branch from a clean checkout. Preserve any existing work. Check the five views under **Astrology → Predictions** in English and Hindi.
+
+- Extend the glossary with Mahadasha, Antardasha, Gochar, conjunction, mutual aspect, sign exchange, Nakshatra exchange and Yogakaraka.
+- Review the wording of partial matches, missing houses, approximate times and empty transit windows. Keep changes to recommendations in the review file.
+- Test the selected period across topics, Current, all six natal references, All dates, calculations visibility and keyboard navigation. Combinations should stay fixed.
+- Check A4 output for each topic with calculations on and off. Keep the topic, date range where applicable, time zone and every transit interval readable. Allow long lists to span pages. Report styling conflicts outside your file.
 
 ## Submit
 

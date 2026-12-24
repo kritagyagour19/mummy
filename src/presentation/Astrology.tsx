@@ -9,6 +9,8 @@ import {
   kundli,
   lords,
   rashis,
+  signDignities,
+  signTraits,
   type ChartType,
   type Kundli,
   type Placement,
@@ -18,6 +20,7 @@ import { glyphs, type Lang } from '../data/terms'
 import { GrahaIcon, Highlights } from './Artwork'
 import { Chart } from './Chart'
 import { NatalDetails } from './NatalDetails'
+import { AstrologyPredictions } from './Predictions'
 import { Modal } from './Modal'
 
 const inPeriod = (p: Period, now: number) => p.start <= now && now < p.end
@@ -226,6 +229,13 @@ function Positions({
           <span>
             {t('Natal star lord', 'जन्म नक्षत्र स्वामी')} · {t(p.starLord)}
           </span>
+          {natal && (
+            <span>
+              {[signTraits(p.sign).element, signTraits(p.sign).mode, ...signDignities(p)]
+                .map((x) => t(x))
+                .join(' · ')}
+            </span>
+          )}
           {p.body !== 'Lagna' && (
             <span>
               {t('Aspects houses', 'दृष्टि भाव')} · {aspects(p).join(', ')}
@@ -241,7 +251,15 @@ function nearBoundary(degree: number, span: number) {
   return Math.abs(degree - Math.round(degree / span) * span) < 0.02
 }
 
-export function Astrology({ client, lang }: { client: Client; lang: Lang }) {
+export function Astrology({
+  client,
+  lang,
+  predictions,
+}: {
+  client: Client
+  lang: Lang
+  predictions: boolean
+}) {
   const { t } = lang
   const k = useMemo(() => kundli(client), [client])
   const [type, setType] = useState<ChartType>('D1')
@@ -264,16 +282,30 @@ export function Astrology({ client, lang }: { client: Client; lang: Lang }) {
   const chartProps = { lang, rows, southern, active }
   const diagramName = t('Kundli', 'जन्म कुंडली')
   const boundaries = rows.filter((p) => nearBoundary(p.longitude, type === 'D10' ? 3 : 360 / 108))
+  const summary = (
+    <Highlights
+      items={[
+        { label: t('Ascendant', 'लग्न'), value: t(rashis[asc.sign]) },
+        { label: t('Moon sign', 'चन्द्र राशि'), value: t(rashis[moon.sign]) },
+        { label: t('Nakshatra', 'नक्षत्र'), value: t(moon.star) },
+        {
+          label: predictions ? t('Current Mahadasha', 'वर्तमान महादशा') : t('Mahadasha', 'महादशा'),
+          value: maha ? t(maha.lord) : '—',
+        },
+      ]}
+    />
+  )
+
+  if (predictions)
+    return (
+      <>
+        {summary}
+        <AstrologyPredictions key={k.instant.getTime()} lang={lang} k={k} zone={client.place!.zone} />
+      </>
+    )
   return (
     <>
-      <Highlights
-        items={[
-          { label: t('Ascendant', 'लग्न'), value: t(rashis[asc.sign]) },
-          { label: t('Moon sign', 'चन्द्र राशि'), value: t(rashis[moon.sign]) },
-          { label: t('Nakshatra', 'नक्षत्र'), value: t(moon.star) },
-          { label: t('Mahadasha', 'महादशा'), value: maha ? t(maha.lord) : '—' },
-        ]}
-      />
+      {summary}
       <div className="reports">
         <section className="panel chart-panel">
           <div className="section-heading">

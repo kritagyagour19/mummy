@@ -175,6 +175,11 @@ export function chart(k: Kundli, type: ChartType) {
 }
 export type Placement = ReturnType<typeof chart>[number]
 
+export function lordOf(rows: Placement[], house: number) {
+  const ruler = lords[(rows[0].sign + house - 1) % 12]
+  return rows.find((p) => p.body === ruler)!
+}
+
 export function aspects(placement: Placement) {
   if (placement.body === 'Lagna') return []
   const offsets: Record<string, number[]> = {
@@ -187,20 +192,48 @@ export function aspects(placement: Placement) {
   return (offsets[placement.body] ?? [7]).map((n) => ((placement.house + n - 2) % 12) + 1)
 }
 
-// Only unambiguous five Kendra rules from the practitioner's notes.
-// Sign indices start at 0. House numbers start at 1.
-const mahapurusha: Record<string, [string, number[]]> = {
-  Mars: ['Ruchaka', [0, 7, 9]],
-  Mercury: ['Bhadra', [2, 5]],
-  Jupiter: ['Hamsa', [8, 11, 3]],
-  Venus: ['Malavya', [1, 6, 11]],
-  Saturn: ['Shasha', [9, 10, 6]],
+const exalted: Record<string, number> = {
+  Sun: 0,
+  Moon: 1,
+  Mars: 9,
+  Mercury: 5,
+  Jupiter: 3,
+  Venus: 11,
+  Saturn: 6,
+}
+
+export function signDignities({ body, sign }: Pick<Placement, 'body' | 'sign'>) {
+  const high = exalted[body]
+  const labels: ('Own sign' | 'Exaltation sign' | 'Debilitation sign')[] = []
+  if (high === undefined) return labels
+  if (lords[sign] === body) labels.push('Own sign')
+  if (sign === high) labels.push('Exaltation sign')
+  if (sign === (high + 6) % 12) labels.push('Debilitation sign')
+  return labels
+}
+
+export function signTraits(sign: number) {
+  return {
+    element: ['Fire', 'Earth', 'Air', 'Water'][sign % 4],
+    mode: ['Movable', 'Fixed', 'Dual'][sign % 3],
+    lord: lords[sign],
+  }
+}
+
+// Use the same sign conditions for placement details and the five Kendra yogas.
+const mahapurusha: Record<string, string> = {
+  Mars: 'Ruchaka',
+  Mercury: 'Bhadra',
+  Jupiter: 'Hamsa',
+  Venus: 'Malavya',
+  Saturn: 'Shasha',
 }
 export function kendraYogas(k: Kundli) {
   return chart(k, 'D1').flatMap(({ body, sign, house }) => {
-    const rule = mahapurusha[body]
-    return rule && rule[1].includes(sign) && [1, 4, 7, 10].includes(house)
-      ? [{ name: rule[0], body, sign, house }]
-      : []
+    const name = mahapurusha[body]
+    const qualifies = signDignities({ body, sign }).some(
+      (label) => label === 'Own sign' || label === 'Exaltation sign',
+    )
+    return name && qualifies && [1, 4, 7, 10].includes(house) ? [{ name, body, sign, house }] : []
   })
 }

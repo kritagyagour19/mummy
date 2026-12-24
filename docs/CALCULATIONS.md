@@ -16,7 +16,13 @@ These are the working conventions for this version. Traditional choices vary. Pr
 - The zodiac has 27 equal Nakshatras and 108 Padas. Classification uses unrounded longitudes. Displayed minutes are truncated. The chart flags placements within 0.02 degrees of the active division boundary as a review aid. This threshold is not an error bound.
 - Tithi and Karana use Moon minus Sun in 12 and 6 degree segments. Yoga uses their sum in 27 equal segments. Vara starts at the most recent sunrise, at sea level. It can be unavailable at polar latitudes.
 - Vimshottari uses a 365.25-day year. The elapsed fraction of the Moon's Nakshatra determines the balance of the first Mahadasha. Antardashas are proportional to the full parent period. The displayed interval runs from birth to 120 years after birth. Dates use the birthplace time zone and are approximate. A small lunar angle difference can shift dates by several days.
-- Aspects include the seventh house counted from each planet, with the additional standard Mars, Jupiter and Saturn aspects. The node convention here is fifth, seventh and ninth. Pancha Mahapurusha matches use only own or exaltation signs in a Kendra from D1 Lagna. The app does not evaluate cancellations, strength or predicted outcomes.
+- Aspects include the seventh house counted from each planet, with the additional standard Mars, Jupiter and Saturn aspects. The node convention here is fifth, seventh and ninth. Pancha Mahapurusha matches use only own or exaltation signs in a Kendra from D1 Lagna. A match can add a [traditional interpretation](READINGS.md). The combinations report checks a limited Neecha Bhanga rule. It assigns no strength score.
+
+## Transit calendar
+
+The calculation uses the same apparent geocentric longitude and Lahiri approximation as the natal chart, recalculated at each instant. It matches one of 12 signs or 27 Nakshatras. Sampling steps are 15 hours for the Moon and seven days for Sun, Jupiter and Saturn. The search refines local reversals across the zero-degree boundary as well as within signs, then bisects crossings to within one second of the model. Each interval includes its start and excludes its end. The selected Antardasha clips both ends before intersection. Display uses the birth time zone.
+
+An offline Lahiri comparison with Swiss Ephemeris in Moshier mode from January 2026 through December 2028 found the same passage counts for all four bodies in both divisions. Maximum sampled crossing differences were under one minute for Sun and Moon, 14 minutes for Jupiter and 54 minutes for Saturn. The numerical search tolerance describes the model only. These observations are not accuracy guarantees, especially near stations, and the Dasha boundaries carry separate uncertainty.
 
 ## Additional natal tables
 
@@ -39,6 +45,12 @@ Count the distinct birth-date digits present on each line. A plane is complete w
 | Mind 6–1–8 | Thought 6–7–2 | Silver Yog 8–5–2 |
 | Emotional 7–5–3 | Will 1–5–9 | Golden Yog 6–5–4 |
 | Hard work 2–9–4 | Action 8–3–4 | |
+
+## Additional rules for readings
+
+Select a D1 planet to see sign element, modality and any own, exaltation or debilitation sign. Elements repeat Fire, Earth, Air and Water from Aries. Modalities repeat Movable, Fixed and Dual. Exaltation signs for the Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn are Aries, Taurus, Capricorn, Virgo, Cancer, Pisces and Libra respectively. Debilitation uses the opposite sign. Own sign uses the sign ruler. Mercury in Virgo carries both flags. These are whole-sign classifications. The ascendant and nodes have no dignity labels.
+
+The [reading notes](READINGS.md) explain the Dasha windows, professional links, number comparisons and exclusions.
 
 ## Checks and remaining review
 

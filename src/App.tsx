@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  ArrowLeft,
+  Sparkles,
   CalendarDays,
   ChevronDown,
   Clock3,
@@ -32,6 +34,7 @@ type Section = 'astro' | 'numbers'
 type Dialog = 'clients' | 'new' | 'edit'
 
 export function App() {
+  const [predictions, setPredictions] = useState(false)
   const [hi, setHi] = useState(false)
   const lang = useMemo(() => language(hi), [hi])
   const { t, dateLabel, timeLabel } = lang
@@ -56,6 +59,7 @@ export function App() {
 
   function choose(c: Client | RecordEntry) {
     setClient(c)
+    if (modal !== 'edit') setPredictions(false)
     if (!c.time) setSection('numbers')
     close()
     window.scrollTo(0, 0)
@@ -150,6 +154,16 @@ export function App() {
           </div>
           <div className="actions">
             {!missing && (
+              <button className="secondary view-toggle" onClick={() => setPredictions(!predictions)}>
+                {predictions ? <ArrowLeft /> : <Sparkles />}
+                {predictions
+                  ? astro
+                    ? t('Kundli', 'कुंडली')
+                    : t('Calculations', 'गणना')
+                  : t('Predictions', 'फलादेश')}
+              </button>
+            )}
+            {!missing && (
               <button className="secondary" onClick={() => window.print()}>
                 <Printer />
                 {t('Print', 'प्रिंट')}
@@ -176,9 +190,9 @@ export function App() {
             </button>
           </section>
         ) : astro ? (
-          <Astrology client={client} lang={lang} />
+          <Astrology client={client} lang={lang} predictions={predictions} />
         ) : (
-          <Numerology client={client} lang={lang} />
+          <Numerology key={client.id ?? client.date} client={client} lang={lang} predictions={predictions} />
         )}
       </main>
       <footer className="wrap">
@@ -206,7 +220,10 @@ export function App() {
               {...lang}
               onChoose={choose}
               onDelete={(id) => {
-                if (client.id === id) setClient(sample)
+                if (client.id === id) {
+                  setClient(sample)
+                  setPredictions(false)
+                }
               }}
               onNew={() => setModal('new')}
             />
