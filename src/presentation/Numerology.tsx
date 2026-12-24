@@ -3,10 +3,19 @@ import { ChevronDown } from 'lucide-react'
 import type { Client } from '../core/birth'
 import { numerology, numberLords } from '../core/numbers'
 import type { Lang } from '../data/terms'
+import { NumberPredictions } from './Predictions'
 import { GridPlanes } from './GridPlanes'
 import { GrahaIcon, Highlights } from './Artwork'
 
-export function Numerology({ client, lang }: { client: Client; lang: Lang }) {
+export function Numerology({
+  client,
+  lang,
+  predictions,
+}: {
+  client: Client
+  lang: Lang
+  predictions: boolean
+}) {
   const { t, locale } = lang
   const [period, setPeriod] = useState(() => {
     const today = new Date()
@@ -32,14 +41,57 @@ export function Numerology({ client, lang }: { client: Client; lang: Lang }) {
       source: t('Last two digits of birth year', 'जन्म वर्ष के अंतिम दो अंक'),
     },
   ]
+  const picker = (
+    <div className="period-picker">
+      <div className="picker">
+        <select
+          value={period.month}
+          aria-label={t('Target month', 'माह चुनें')}
+          onChange={(e) => setPeriod({ ...period, month: +e.target.value })}
+        >
+          {months.map((name, i) => (
+            <option key={name} value={i + 1}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </div>
+      <div className="picker">
+        <select
+          value={period.year}
+          aria-label={t('Target year', 'वर्ष चुनें')}
+          onChange={(e) => setPeriod({ ...period, year: +e.target.value })}
+        >
+          {Array.from({ length: 300 }, (_, i) => (
+            <option key={i} value={1900 + i}>
+              {1900 + i}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </div>
+    </div>
+  )
+  const summary = (
+    <Highlights
+      items={[rows[0], rows[1], rows[3], rows[4]].map(({ label, calc }) => ({
+        label,
+        value: calc!.value + ' · ' + t(numberLords[calc!.value - 1]),
+      }))}
+    />
+  )
+
+  if (predictions)
+    return (
+      <>
+        {summary}
+        <NumberPredictions n={n} lang={lang} date={client.date} period={period} controls={picker} />
+      </>
+    )
   return (
     <>
-      <Highlights
-        items={[rows[0], rows[1], rows[3], rows[4]].map(({ label, calc }) => ({
-          label,
-          value: calc!.value + ' · ' + t(numberLords[calc!.value - 1]),
-        }))}
-      />
+      {summary}
       <div className="reports numbers">
         <section className="panel">
           <div className="section-heading">
@@ -83,36 +135,7 @@ export function Numerology({ client, lang }: { client: Client; lang: Lang }) {
         <section className="panel calculations">
           <div className="section-heading">
             <h2>{t('Calculations', 'गणना')}</h2>
-            <div className="period-picker">
-              <div className="picker">
-                <select
-                  value={period.month}
-                  aria-label={t('Target month', 'माह चुनें')}
-                  onChange={(e) => setPeriod({ ...period, month: +e.target.value })}
-                >
-                  {months.map((name, i) => (
-                    <option key={name} value={i + 1}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </div>
-              <div className="picker">
-                <select
-                  value={period.year}
-                  aria-label={t('Target year', 'वर्ष चुनें')}
-                  onChange={(e) => setPeriod({ ...period, year: +e.target.value })}
-                >
-                  {Array.from({ length: 300 }, (_, i) => (
-                    <option key={i} value={1900 + i}>
-                      {1900 + i}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </div>
-            </div>
+            {picker}
             <span className="print-only">
               {months[period.month - 1]} {period.year}
             </span>

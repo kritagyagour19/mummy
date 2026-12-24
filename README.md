@@ -29,6 +29,12 @@ The build goes into `dist/`. Serve it over local HTTP or HTTPS. Opening the HTML
 - **Numerology** shows Moolank, Bhagyank, Chaldean name number for a Latin spelling, the Indian digit grid, a year-ending reduction and personal year and month with calculation steps. Eight grid planes show which rows, columns and diagonals are complete, partial or missing.
 - **Client book** supports opt-in saving, search, editing and deletion on this browser. The built-in city index also works with several previous city names.
 
+## Personalized predictions
+
+Choose **Predictions** beside **Print** in Astrology or Numerology. The two panels separate the selected period from birth patterns. Change the Dasha with the arrows or period selector, or choose a year and month in Numerology. Each reading identifies the calculation behind it. **Hide calculations** also removes these details from print. Choose **Kundli** or **Calculations** to return.
+
+The [reading rules](docs/READINGS.md) are deterministic and bilingual. A client’s name and birth details stay on the device. These interpretations are conversation prompts drawn from traditional methods. They do not establish future events.
+
 ## Handling client information
 
 Calculations run in the browser. There is no account, server database or analytics. The browser loads local app assets, fonts and a bundled city list. It searches the list on the device. A new client stays in memory until the user chooses to save. Reloading returns to the sample. Use **Clients** to reopen a saved record.
@@ -37,7 +43,7 @@ Saved names and birth details use unencrypted local storage, accessible to anyon
 
 ## Methods and limitations
 
-Read the [calculation notes](docs/CALCULATIONS.md) for conventions, checks and accuracy limits. Settings are provisional until practitioner review. Verify borderline placements and Dasha dates independently. The current release reports calculations and rule matches. Predictive readings and remedies are outside this release.
+Read the [calculation notes](docs/CALCULATIONS.md) for conventions, checks and accuracy limits. Settings are provisional until practitioner review. Verify borderline placements and Dasha dates independently. Review the assumptions behind the predictions with the practitioner. The app does not recommend remedies or calculate a guaranteed outcome.
 
 ## Team workflow
 

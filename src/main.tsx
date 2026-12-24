@@ -6,6 +6,7 @@ import '@fontsource-variable/noto-sans-devanagari'
 import './presentation/app.css'
 import './presentation/details.css'
 import './presentation/print.css'
+import './presentation/predictions.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(

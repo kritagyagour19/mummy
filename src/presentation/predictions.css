@@ -1,0 +1,230 @@
+.actions .view-toggle {
+  color: var(--accent);
+  background: var(--soft);
+  border: 1px solid #dfd1ee;
+}
+.actions .view-toggle:hover {
+  border-color: var(--accent);
+  background: #ebe0f8;
+}
+.reading-top,
+.reading-head,
+.reading-head h2,
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reading-top,
+.reading-head {
+  justify-content: space-between;
+}
+.reading-top {
+  margin: 24px 0 17px;
+  flex-wrap: wrap;
+}
+.reading-top h2 {
+  font-size: 27px;
+}
+.reading-top p {
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 14px;
+}
+.reading-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 21px;
+  align-items: start;
+}
+.reading-head {
+  padding: 16px 23px;
+  min-height: 69px;
+  flex-wrap: wrap;
+}
+.reading-head h2 {
+  font-size: 21px;
+}
+.reading-head h2 svg {
+  color: var(--accent);
+  stroke-width: 1.7;
+}
+.window-controls {
+  gap: 2px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.window-controls button:disabled {
+  opacity: 0.4;
+}
+.window-controls .picker {
+  min-width: 0;
+  max-width: calc(100% - 80px);
+}
+.window-controls .picker select {
+  max-width: 100%;
+  font-size: 13px;
+}
+.reading-range {
+  color: #754716;
+  font-size: 13px;
+  font-weight: 580;
+  padding: 10px 23px;
+  border-top: 1px solid #f2e6d3;
+  background: #fff8eb;
+  overflow-wrap: anywhere;
+}
+.reading article,
+.reading .unavailable {
+  border-top: 1px solid var(--rule);
+  padding: 19px 23px;
+}
+.reading article h3 {
+  font-size: 16px;
+  color: #48266e;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+}
+.reading article p,
+.reading .unavailable {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.54;
+  color: #393243;
+}
+.insight-basis {
+  border-left: 2px solid #d8b479;
+  padding-left: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #676073;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 1020px) {
+  .reading-columns {
+    gap: 14px;
+  }
+  .reading-head,
+  .reading article,
+  .reading-range {
+    padding-inline: 16px;
+  }
+  .actions button {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+}
+@media screen and (max-width: 850px) {
+  .reading-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile {
+    flex-wrap: wrap;
+  }
+}
+@media screen and (max-width: 590px) {
+  .actions {
+    gap: 6px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .actions svg {
+    width: 16px;
+    height: 16px;
+  }
+  .reading-top {
+    margin: 18px 0 10px;
+    gap: 3px;
+  }
+  .reading-top h2 {
+    font-size: 23px;
+  }
+  .reading-head h2 {
+    font-size: 19px;
+  }
+  .reading-head {
+    min-height: 54px;
+  }
+  .reading article {
+    padding-block: 15px;
+  }
+  .reading article p {
+    font-size: 14px;
+  }
+  .window-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .window-controls .text-btn {
+    width: 100%;
+    justify-content: start;
+  }
+  .window-controls .picker {
+    flex: 1;
+  }
+  .window-controls .picker select {
+    width: 100%;
+    font-size: 12px;
+    padding-inline: 7px 20px;
+  }
+}
+@media screen and (max-width: 390px) {
+  .actions button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .actions .secondary:not(.view-toggle) svg {
+    display: none;
+  }
+}
+@media print {
+  .reading .evidence-toggle,
+  .window-controls,
+  .reading-head svg {
+    display: none;
+  }
+  .reading-top {
+    margin: 14px 0;
+  }
+  .reading-top h2 {
+    font-size: 16pt;
+  }
+  .reading-top p,
+  .reading-range,
+  .reading article p {
+    font-size: 10pt;
+    color: black;
+  }
+  .reading-head {
+    min-height: 0;
+    padding: 10px;
+  }
+  .reading-head h2 {
+    font-size: 13pt;
+  }
+  .reading article h3 {
+    font-size: 11pt;
+    color: black;
+  }
+  .reading article,
+  .reading-range {
+    break-inside: avoid;
+    padding: 9px 10px;
+  }
+  .reading .panel {
+    break-inside: auto;
+  }
+  .reading-columns {
+    gap: 10px;
+  }
+  .insight-basis {
+    font-size: 8.5pt;
+    color: #333;
+    border-color: #555;
+    margin-top: 6px;
+  }
+}
