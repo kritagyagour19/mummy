@@ -17,6 +17,7 @@ import { type Period } from '../core/dasha'
 import { glyphs, type Lang } from '../data/terms'
 import { GrahaIcon, Highlights } from './Artwork'
 import { Chart } from './Chart'
+import { NatalDetails } from './NatalDetails'
 import { Modal } from './Modal'
 
 const inPeriod = (p: Period, now: number) => p.start <= now && now < p.end
@@ -350,6 +351,7 @@ export function Astrology({ client, lang }: { client: Client; lang: Lang }) {
           )}
         </p>
       </div>
+      <NatalDetails key={k.instant.getTime()} client={client} rows={natal} lang={lang} />
       {expand && (
         <Modal title={labels[type]} closeLabel={closeLabel} wide onClose={() => setExpand(false)}>
           <Chart {...chartProps} />

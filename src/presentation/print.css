@@ -224,3 +224,68 @@
     font-size: 13pt;
   }
 }
+
+@media print {
+  .print-choice,
+  .star-groups .picker,
+  .natal-details:not(.include-details) {
+    display: none;
+  }
+  .natal-details.include-details {
+    break-before: page;
+  }
+  .natal-details .reports {
+    display: block;
+  }
+  .natal-details .panel {
+    margin-top: 10px;
+  }
+  .natal-details .small-note {
+    padding: 7px 10px;
+  }
+  .natal-details td {
+    padding-block: 3px;
+  }
+  .natal-details td small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .stages .caution {
+    padding: 6px 10px;
+    font-size: 8pt;
+  }
+  .star-groups td button {
+    font-size: inherit;
+    min-height: 0;
+    color: black;
+  }
+  .tara-summary {
+    padding: 0 10px 8px;
+    color: #222;
+    font-size: 9pt;
+  }
+  .tara-summary b,
+  .star-groups button[aria-pressed='true'] {
+    color: black;
+  }
+  .grid-planes {
+    margin-top: 12px;
+  }
+  .grid-planes .plane {
+    padding: 8px 10px;
+    --line: black;
+    gap: 8px;
+  }
+  .plane svg {
+    width: 32px;
+    height: 32px;
+  }
+  .grid-planes .plane h3 {
+    font-size: 10pt;
+  }
+  .plane-coverage,
+  .plane-coverage small,
+  .plane-digits {
+    font-size: 9pt;
+  }
+}

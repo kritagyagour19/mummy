@@ -14,6 +14,29 @@ export const numberLords = [
   'Mars',
 ] as const
 
+// Rows, columns and diagonals expressed as indices of gridOrder.
+const lines = [
+  ['Mind', [0, 1, 2]],
+  ['Emotional', [3, 4, 5]],
+  ['Hard work', [6, 7, 8]],
+  ['Thought', [0, 3, 6]],
+  ['Will', [1, 4, 7]],
+  ['Action', [2, 5, 8]],
+  ['Silver Yog', [2, 4, 6]],
+  ['Golden Yog', [0, 4, 8]],
+] as const
+
+function gridPlanes(cells: { number: number; count: number }[]) {
+  return lines.map(([name, indices]) => {
+    const line = indices.map((index) => cells[index])
+    const digits = line.map((cell) => cell.number)
+    // Repeated digits occupy only one position on a plane.
+    const missing = line.filter((cell) => !cell.count).map((cell) => cell.number)
+    const status = missing.length === 0 ? 'Complete' : missing.length === 3 ? 'Missing' : 'Partial'
+    return { name, digits, missing, status }
+  })
+}
+
 const chaldean = ['AIJQY', 'BKR', 'CGLS', 'DMT', 'EHNX', 'UVW', 'OZ', 'FP']
 
 export function reduceDigits(values: number[]) {
@@ -69,6 +92,7 @@ export function numerology(date: string, name: string, period: { year: number; m
     month: reduceDigits([...day, ...Array.from(String(period.month), Number)]),
     yearEnd: reduceDigits(year.slice(-2)),
     cells,
+    planes: gridPlanes(cells),
     missing: cells
       .filter((c) => c.count === 0)
       .map((c) => c.number)

@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import type { Client } from '../core/birth'
 import { numerology, numberLords } from '../core/numbers'
 import type { Lang } from '../data/terms'
+import { GridPlanes } from './GridPlanes'
 import { GrahaIcon, Highlights } from './Artwork'
 
 export function Numerology({ client, lang }: { client: Client; lang: Lang }) {
@@ -133,6 +134,7 @@ export function Numerology({ client, lang }: { client: Client; lang: Lang }) {
           ))}
         </section>
       </div>
+      <GridPlanes planes={n.planes} lang={lang} />
       <div className="settings">
         <p>
           {t(

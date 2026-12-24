@@ -18,11 +18,27 @@ These are the working conventions for this version. Traditional choices vary. Pr
 - Vimshottari uses a 365.25-day year. The elapsed fraction of the Moon's Nakshatra determines the balance of the first Mahadasha. Antardashas are proportional to the full parent period. The displayed interval runs from birth to 120 years after birth. Dates use the birthplace time zone and are approximate. A small lunar angle difference can shift dates by several days.
 - Aspects include the seventh house counted from each planet, with the additional standard Mars, Jupiter and Saturn aspects. The node convention here is fifth, seventh and ninth. Pancha Mahapurusha matches use only own or exaltation signs in a Kendra from D1 Lagna. The app does not evaluate cancellations, strength or predicted outcomes.
 
+## Additional natal tables
+
+Navatara starts at the Moon’s birth Nakshatra, counted as 1. Count forward through all 27, returning to Ashwini after Revati. Janma contains counts 1, 10 and 19. Each following Tara advances all three counts by one. The nine labels repeat in the order Janma, Sampat, Vipat, Kshema, Pratyari, Sadhaka, Vadha, Mitra and Atimitra. Selecting a star highlights its group without changing the natal starting point.
+
+Baladi Avastha uses the unrounded D1 longitude within the sign. Split 30° into five equal bands, assigning an exact 6°, 12°, 18° or 24° to the band beginning there. Odd-numbered signs progress from Bala through Kumara, Yuva and Vriddha to Mrita. Reverse that order in even signs. This implementation covers the Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn. The stages are traditional labels. No strength percentage or forecast is inferred.
+
 ## Numerology
 
 Reduce by summing digits until one digit remains. Use the birth day for Moolank and all eight date digits for Bhagyank. The separate year-ending value uses the final two birth-year digits, so 00 gives 0. The Chaldean groups for 1 through 8 are AIJQY, BKR, CGLS, DMT, EHNX, UVW, OZ and FP. Initials give the number of those letters. No automatic transliteration is applied.
 
 The Indian grid counts the original non-zero date digits with north at the top. Its rows are 6–1–8, 7–5–3 and 2–9–4. Calculated numbers do not change the counts. Personal year uses the birth day and month with the selected year. This version follows the lesson that combines the birth day and the selected month for personal month.
+
+### Grid planes
+
+Count the distinct birth-date digits present on each line. A plane is complete when all three digits occur, partial with one or two, and missing when all three are absent. Multiple occurrences of the same digit occupy one cell. The selected month and year have no effect on these results.
+
+| Rows | Columns | Diagonals |
+| --- | --- | --- |
+| Mind 6–1–8 | Thought 6–7–2 | Silver Yog 8–5–2 |
+| Emotional 7–5–3 | Will 1–5–9 | Golden Yog 6–5–4 |
+| Hard work 2–9–4 | Action 8–3–4 | |
 
 ## Checks and remaining review
 

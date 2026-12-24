@@ -25,7 +25,8 @@ The build goes into `dist/`. Serve it over local HTTP or HTTPS. Opening the HTML
 
 - **Astrology** includes Lagna (D1), Navamsha (D9), Dashamsha (D10) and Moon charts in North or South Indian layouts. Choose a planet to highlight its house and see its lords and aspects.
 - **Birth Panchang** includes Tithi, Vara, Nakshatra and Pada, Yoga and Karana. The report also checks five Pancha Mahapurusha placement rules and shows the Vimshottari Mahadashas. Expand a period for its Antardashas.
-- **Numerology** shows Moolank, Bhagyank, Chaldean name number for a Latin spelling, the Indian digit grid, a year-ending reduction and personal year and month with calculation steps.
+- **Navatara Chakra** groups the 27 Nakshatras from the birth Moon. Select any Nakshatra to find its Tara. **Baladi Avastha** shows the degree range and stage for the seven classical planets. Tick the print option above these tables to add a second Kundli page.
+- **Numerology** shows Moolank, Bhagyank, Chaldean name number for a Latin spelling, the Indian digit grid, a year-ending reduction and personal year and month with calculation steps. Eight grid planes show which rows, columns and diagonals are complete, partial or missing.
 - **Client book** supports opt-in saving, search, editing and deletion on this browser. The built-in city index also works with several previous city names.
 
 ## Handling client information
