@@ -33,6 +33,8 @@ The build goes into `dist/`. Serve it over local HTTP or HTTPS. Opening the HTML
 
 Choose **Predictions** beside **Print** in Astrology or Numerology. The two panels separate the selected period from birth patterns. Change the Dasha with the arrows or period selector, or choose a year and month in Numerology. Each reading identifies the calculation behind it. **Hide calculations** also removes these details from print. Choose **Kundli** or **Calculations** to return.
 
+In Astrology, open **Education**, **Relationships**, **Combinations** or **Transits**. The selected Dasha carries across topics. Combinations always use the birth chart. In Transits, choose a natal reference to compare planets and see when their passages overlap. **All dates** opens the full list for a planet. Printing includes all dates for the selected reference.
+
 The [reading rules](docs/READINGS.md) are deterministic and bilingual. A client’s name and birth details stay on the device. These interpretations are conversation prompts drawn from traditional methods. They do not establish future events.
 
 ## Handling client information

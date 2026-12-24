@@ -175,6 +175,11 @@ export function chart(k: Kundli, type: ChartType) {
 }
 export type Placement = ReturnType<typeof chart>[number]
 
+export function lordOf(rows: Placement[], house: number) {
+  const ruler = lords[(rows[0].sign + house - 1) % 12]
+  return rows.find((p) => p.body === ruler)!
+}
+
 export function aspects(placement: Placement) {
   if (placement.body === 'Lagna') return []
   const offsets: Record<string, number[]> = {

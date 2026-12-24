@@ -21,6 +21,13 @@ export function lahiri(t: number, nutationArcsec: number) {
   return 23.8570923254552 + (precession + nutationArcsec) / 3600
 }
 
+export type TransitBody = Body.Jupiter | Body.Sun | Body.Moon | Body.Saturn
+
+export function transitLongitude(body: TransitBody, instant: number) {
+  const time = new AstroTime(new Date(instant))
+  return wrap(Ecliptic(GeoVector(body, time, true)).elon - lahiri(time.tt / 36525, e_tilt(time).dpsi))
+}
+
 function meanNode(t: number, nutationArcsec: number) {
   // IERS 2003 lunar fundamental argument Ω, in arcseconds.
   const omega = 450160.398036 + t * (-6962890.5431 + t * (7.4722 + t * (0.007702 - t * 0.00005939)))

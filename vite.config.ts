@@ -6,6 +6,8 @@ export default defineConfig({
   base: './',
   build: {
     license: { fileName: 'licenses.md' },
-    rollupOptions: { output: { manualChunks: { astronomy: ['astronomy-engine'] } } },
+    rollupOptions: {
+      output: { manualChunks: { astronomy: ['astronomy-engine'], temporal: ['@js-temporal/polyfill'] } },
+    },
   },
 })
