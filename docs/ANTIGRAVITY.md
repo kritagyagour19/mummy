@@ -1,6 +1,6 @@
 # Antigravity handoff
 
-Work on the [UI support branch](https://github.com/kritagyagour19/mummy/tree/antigravity/ui-support) in a separate checkout. Codex will continue building the calculation engines, reviewing the private lessons, developing the charts and handling integration and automated tests. Vastu stays locked for this phase.
+Work on the [UI support branch](https://github.com/kritagyagour19/mummy/tree/antigravity/ui-support) in a separate checkout. Codex will continue building the calculation engines, reviewing the private lessons, developing the charts and handling integration and automated tests. Residential Vastu is now available. Codex owns its components and calculation rules.
 
 ## Get started
 

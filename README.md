@@ -1,6 +1,6 @@
 # Jyoti
 
-Jyoti is a mobile-friendly React and TypeScript workspace for an astrologer consulting with one client at a time. The working name can change. The current release supports Kundli and numerology in English and Hindi. Vastu is reserved for the last phase.
+Jyoti is a mobile-friendly React and TypeScript workspace for an astrologer consulting with one client at a time. The working name can change. The current release supports Kundli, numerology and residential Vastu in English and Hindi.
 
 ## Run locally
 
@@ -28,6 +28,12 @@ The build goes into `dist/`. Serve it over local HTTP or HTTPS. Opening the HTML
 - **Navatara Chakra** groups the 27 Nakshatras from the birth Moon. Select any Nakshatra to find its Tara. **Baladi Avastha** shows the degree range and stage for the seven classical planets. Tick the print option above these tables to add a second Kundli page.
 - **Numerology** shows Moolank, Bhagyank, Chaldean name number for a Latin spelling, the Indian digit grid, a year-ending reduction and personal year and month with calculation steps. Eight grid planes show which rows, columns and diagonals are complete, partial or missing.
 - **Client book** supports opt-in saving, search, editing and deletion on this browser. The built-in city index also works with several previous city names.
+
+## Residential Vastu
+
+Choose **Vastu** to open the sample apartment. Start with **Upload plan** for a JPG, PNG or WebP floor plan, or **New property** for manual compass readings. Set the centre and north, mark the entrance and rooms, and compare the findings with the reference. The [Vastu guide](docs/VASTU.md) covers the sixteen zones, 32 entrance sectors, Aaya and Vyaya, and ambiguous rules.
+
+**Properties** opens a separate, opt-in local property book. No birth details are required. Plan images stay in memory. Reattach the original image after reopening a property to see the overlay.
 
 ## Personalized predictions
 

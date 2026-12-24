@@ -1,0 +1,764 @@
+.vs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.vs-heading,
+.vs-heading h2,
+.vs-heading > div,
+.vs-tools,
+.vs-tools button,
+.vs-actions,
+.vs-reading-title,
+.vs-record,
+.vs-expanded-choice,
+.vs-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vs-heading,
+.vs-actions,
+.vs-reading-title,
+.vs-record,
+.vs-expanded-choice {
+  justify-content: space-between;
+}
+.vs-heading {
+  padding: 12px 22px;
+  min-height: 65px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+}
+.vs-heading h2 {
+  font-size: 22px;
+}
+.vs-compass .vs-heading {
+  background:
+    radial-gradient(ellipse at 90% 160%, #664099, transparent 70%), linear-gradient(115deg, #301e51, #442565);
+  color: white;
+  border-radius: 14px 14px 0 0;
+  border: 0;
+}
+.vs-compass .vs-heading .text-btn {
+  color: #ffe0a3;
+}
+.vs-compass .icon-btn {
+  color: white;
+}
+.vs-compass .icon-btn:hover {
+  background: #ffffff25;
+}
+.vs-compass button:focus-visible {
+  outline-color: #b79ee2;
+}
+.vs-map {
+  position: relative;
+  max-width: 595px;
+  margin: auto;
+  padding: 6px 15px 0;
+}
+.vs-dial {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.vs-dial text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  font-family: 'DM Sans Variable', sans-serif;
+}
+.vs-pin {
+  cursor: pointer;
+}
+.vs-expanded .vs-map {
+  max-width: min(100%, 65dvh);
+}
+.vs-tools,
+.vs-key {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.vs-tools {
+  padding: 6px 12px 0;
+  gap: 8px;
+}
+.vs-tools button {
+  border: 1px solid #e2dce6;
+  padding: 6px 12px;
+  border-radius: 8px;
+  min-height: 39px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+}
+.vs-tools svg {
+  width: 16px;
+  height: 16px;
+}
+.vs-tools button:hover,
+.vs-tools button[aria-pressed='true'] {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.vs-map-help,
+.vs-reattach {
+  text-align: center;
+  font-size: 14px;
+  padding: 11px 16px 14px;
+  color: var(--muted);
+}
+.vs-reattach {
+  color: #71461b;
+  background: #fff6e8;
+}
+.vs-key {
+  border-top: 1px solid var(--rule);
+  color: #574b64;
+  padding: 13px 12px 0;
+  font-size: 13px;
+  gap: 8px 14px;
+}
+.vs-key span {
+  height: 13px;
+  border-left: 1px solid #ccc3ce;
+}
+.vs-key-dot {
+  border: 0;
+  font-size: 12px;
+  gap: 7px;
+  padding-top: 6px;
+  flex-wrap: nowrap;
+}
+.vs-key-dot:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #29745a;
+}
+.vs-key:last-child {
+  padding-bottom: 15px;
+}
+.vs-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 16px;
+  min-height: 67px;
+  gap: 13px;
+  padding: 10px 21px;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+.vs-row:hover {
+  background: #fbf9ff;
+}
+.vs-row[aria-pressed='true'] {
+  background: #f6f1fc;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.vs-row:focus-visible {
+  outline-offset: -3px;
+}
+.vs-row > svg {
+  color: #908398;
+}
+.vs-number {
+  display: grid;
+  place-items: center;
+  background: #f0ebf4;
+  color: var(--accent);
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.vs-row[aria-pressed='true'] .vs-number {
+  color: white;
+  background: var(--accent);
+}
+.vs-name {
+  font-weight: 640;
+  font-size: 15.5px;
+  overflow-wrap: anywhere;
+}
+.vs-name small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.vs-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 620;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #5f596e;
+  background: #f3f1f5;
+  white-space: nowrap;
+}
+.vs-match {
+  background: #e6f5ed;
+  color: #1c654b;
+}
+.vs-review {
+  background: #fdf0de;
+  color: #8b4b15;
+}
+.vs-mixed {
+  background: #f8ece4;
+  color: #8b4322;
+}
+.vs-active {
+  padding: 14px 22px 18px;
+}
+.vs-actions {
+  font-size: 13px;
+  color: var(--muted);
+}
+.vs-reading {
+  overflow-wrap: anywhere;
+}
+.vs-reading h3 {
+  font: 600 23px/1.25 var(--serif);
+  letter-spacing: -0.025em;
+}
+.vs-reading .vs-bearing {
+  color: #552e82;
+  font-weight: 650;
+  font-size: 16px;
+}
+.vs-reading p,
+.vs-measure-content p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.vs-reading .vs-meta,
+.vs-meta,
+.vs-summary,
+.vs-guidance {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.vs-reading .vs-meta {
+  margin-top: 2px;
+  margin-bottom: 12px;
+}
+.vs-reading .vs-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #804d1a;
+  font-size: 14px;
+}
+.vs-warning svg {
+  margin-top: 2px;
+}
+.vs-options {
+  font-size: 14px;
+  color: #564667;
+}
+.vs-options b {
+  font-weight: 650;
+  margin-right: 6px;
+}
+.vs-attributes {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr auto;
+  align-items: start;
+  gap: 10px;
+  background: #faf7f3;
+  border: 1px solid #ebdfcf;
+  border-radius: 9px;
+  padding: 13px 15px;
+  margin-top: 16px;
+}
+.vs-attributes span {
+  color: #766045;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 4px;
+}
+.vs-attributes strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.vs-summary {
+  padding: 12px 22px;
+  border-top: 1px solid var(--rule);
+}
+.vs-measures,
+.vs-note {
+  margin-top: 21px;
+}
+.vs-measure-content,
+.vs-note {
+  padding: 18px 23px;
+}
+.vs-note p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+.vs-equation {
+  display: flex;
+  gap: 6px 22px;
+  flex-wrap: wrap;
+  align-items: center;
+  color: #553284;
+  font-size: 16px;
+}
+.vs-equation span + span {
+  padding-left: 21px;
+  border-left: 1px solid var(--edge);
+}
+.vs-form textarea,
+.vs-expanded-choice select {
+  font: inherit;
+  font-weight: 400;
+  border-radius: 8px;
+  background: white;
+  padding: 10px;
+  resize: vertical;
+  color: var(--ink);
+  width: 100%;
+  border: 1px solid #d7d1dc;
+}
+.vs-form textarea:focus-visible {
+  outline: 3px solid #8762b7;
+}
+.vs-expanded-choice select {
+  width: auto;
+  max-width: 64%;
+}
+.vs-form input.vs-file[type='file'] {
+  height: auto;
+  padding: 12px;
+  font-size: 14px;
+}
+.vs-record {
+  border-top: 1px solid var(--rule);
+  padding-block: 8px;
+}
+.vs-record button:first-child {
+  overflow-wrap: anywhere;
+  text-align: left;
+  justify-content: start;
+  min-height: 44px;
+  flex: 1;
+}
+.vs-print-report {
+  display: none;
+}
+@media screen and (max-width: 1100px) {
+  .vs-heading {
+    padding: 10px 14px;
+    gap: 6px;
+  }
+  .vs-heading h2 {
+    font-size: 20px;
+  }
+  .vs-row {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  .vs-active {
+    padding-inline: 15px;
+  }
+  .vs-workspace {
+    gap: 15px;
+  }
+  .vs-tools button {
+    padding: 6px 9px;
+  }
+  .vs-map {
+    padding-inline: 6px;
+  }
+}
+@media screen and (max-width: 900px) {
+  .vs-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vs-map {
+    max-width: min(64dvh, 575px);
+  }
+  .vs-attributes {
+    padding: 12px;
+  }
+  .vs-equation span + span {
+    padding-left: 0;
+    border: 0;
+  }
+  .vs-tools button,
+  .vs-heading .text-btn,
+  .vs-actions .text-btn {
+    min-height: 44px;
+  }
+}
+@media screen and (max-width: 540px) {
+  .vastu .actions {
+    gap: 6px;
+  }
+  .vastu .actions button {
+    padding-inline: 7px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .vs-heading {
+    min-height: 54px;
+    padding: 6px 12px;
+  }
+  .vs-heading > div {
+    gap: 5px;
+  }
+  .vs-heading h2 {
+    font-size: 19px;
+  }
+  .vs-tools {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .vs-tools button {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .vs-map {
+    padding: 4px 0 0;
+  }
+  .vs-map-help {
+    font-size: 13px;
+    padding: 9px 13px 12px;
+  }
+  .vs-key {
+    font-size: 11.5px;
+    gap: 5px;
+    text-align: center;
+  }
+  .vs-key-dot {
+    text-align: left;
+  }
+  .vs-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .vs-row > svg {
+    display: none;
+  }
+  .vs-number {
+    width: 28px;
+    height: 28px;
+  }
+  .vs-status {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  .vs-name {
+    font-size: 14px;
+  }
+  .vs-attributes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vs-attributes > div:first-child {
+    grid-column: 1/-1;
+  }
+  .vs-equation {
+    flex-direction: column;
+    align-items: start;
+    font-size: 14px;
+  }
+  .vs-measure-content,
+  .vs-note {
+    padding: 14px;
+  }
+}
+@media screen and (max-width: 380px) {
+  .vs-tools button svg,
+  .vastu .actions svg {
+    display: none;
+  }
+  .vs-heading h2 {
+    font-size: 17.5px;
+  }
+  .vs-heading .text-btn {
+    font-size: 12px;
+  }
+  .vs-heading > div {
+    gap: 1px;
+  }
+  .vs-heading {
+    padding-inline: 9px;
+  }
+  .vs-key span {
+    display: none;
+  }
+  .vs-key {
+    flex-direction: column;
+  }
+  .vs-key-dot {
+    flex-direction: row;
+  }
+}
+@media print {
+  .vs-screen,
+  .vs-heading button,
+  .vs-row > svg,
+  .vs-key,
+  .vs-compass .vs-heading,
+  .vs-reattach {
+    display: none !important;
+  }
+  .vs-workspace {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .vs-workspace .panel,
+  .vs-measures,
+  .vs-note {
+    break-inside: auto;
+  }
+  .vs-heading {
+    min-height: 0;
+    padding: 8px;
+  }
+  .vs-heading h2 {
+    font-size: 12pt;
+  }
+  .vs-map {
+    padding: 3px;
+    break-inside: avoid;
+  }
+  .vs-rows {
+    display: block;
+  }
+  .vs-row,
+  .vs-row[aria-pressed='true'] {
+    break-inside: avoid;
+    box-shadow: none;
+    background: white;
+    padding: 6px;
+    min-height: 0;
+    grid-template-columns: 23px 1fr auto;
+    gap: 7px;
+  }
+  .vs-number {
+    width: 22px;
+    height: 22px;
+    font-size: 9pt;
+  }
+  .vs-name,
+  .vs-name small {
+    font-size: 9pt;
+    margin: 0;
+  }
+  .vs-status {
+    font-size: 8pt;
+    padding: 2px 4px;
+  }
+  .vs-summary,
+  .vs-measure-content,
+  .vs-note {
+    padding: 8px;
+    font-size: 9pt;
+  }
+  .vs-print-report {
+    display: block;
+    margin-top: 12px;
+  }
+  .vs-print-report h2 {
+    break-after: avoid;
+  }
+  .vs-print-report article {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--rule);
+    break-inside: avoid;
+  }
+  .vs-reading h3 {
+    font-size: 11pt;
+  }
+  .vs-reading p,
+  .vs-reading .vs-bearing,
+  .vs-reading .vs-meta,
+  .vs-reading .vs-warning,
+  .vs-measure-content .vs-meta {
+    font-size: 9pt;
+    margin: 2px 0;
+    line-height: 1.3;
+  }
+  .vs-reading .vs-bearing,
+  .vs-reading .vs-meta {
+    display: inline;
+    margin-right: 7px;
+  }
+  .vs-attributes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 3px;
+    margin-top: 3px;
+    background: white;
+    border: 0;
+  }
+  .vs-attributes strong,
+  .vs-attributes span {
+    display: inline;
+    font-size: 8pt;
+    margin-right: 5px;
+  }
+  .vs-equation {
+    font-size: 9pt;
+    gap: 5px;
+  }
+  .vs-measures {
+    break-inside: avoid;
+  }
+  .vs-note,
+  .vs-measures,
+  .vastu .settings {
+    margin-top: 10px;
+  }
+}
+.vs-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 22px;
+  border-top: 1px solid var(--rule);
+}
+.vs-more .vs-summary {
+  padding: 0;
+  border: 0;
+}
+.vs-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-block: 4px;
+}
+.vs-zoom button {
+  min-height: 38px;
+}
+.vs-zoom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.vs-viewport {
+  width: min(100%, 56dvh);
+  aspect-ratio: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.vs-viewport:focus-visible,
+.vs-guide-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.vs-reference .vs-guidance {
+  margin: 10px 0 14px;
+}
+.vs-guide-list {
+  max-height: 55dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.vs-guide-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--rule);
+  padding: 12px 6px;
+  font-size: 14px;
+}
+.vs-guide-row p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.vs-zone {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 36px;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 8px;
+}
+@media screen and (max-width: 540px) {
+  .vs-guide-row {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    padding-inline: 0;
+  }
+  .vs-guide-row .vs-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .vs-more {
+    padding: 8px 15px;
+  }
+  .vs-expanded .vs-tools {
+    padding-inline: 0;
+  }
+  .vs-expanded .vs-tools svg {
+    display: none;
+  }
+}
+@media print {
+  .vs-more {
+    padding: 6px 8px;
+  }
+  .vs-print-report article {
+    padding-block: 4px;
+  }
+  .vs-reading .vs-attributes {
+    padding: 0;
+    margin-top: 1px;
+  }
+  .vs-reading .vs-bearing,
+  .vs-reading .vs-meta {
+    font-size: 8.5pt;
+  }
+  .vs-note h2,
+  .vs-reading h3,
+  .vs-measures .vs-heading h2 {
+    font-size: 10pt;
+  }
+  .vs-measures .vs-heading {
+    padding: 5px 8px;
+  }
+  .vs-measure-content {
+    padding: 6px 8px;
+  }
+  .vs-measure-content p {
+    margin: 2px 0;
+    line-height: 1.3;
+  }
+  .vastu .settings {
+    font-size: 8pt;
+    line-height: 1.35;
+    margin-top: 6px;
+  }
+}
