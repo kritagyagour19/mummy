@@ -595,4 +595,152 @@
     border-top: 1px solid #e6dfd8;
     break-inside: avoid;
   }
+
+  /* Vastu Phase 2 A4 print & grayscale legibility overrides (vastu.css & site.css load after print.css) */
+  main .vastu .vs-compass {
+    break-inside: avoid;
+    border-color: #c8beb5;
+  }
+  main .vastu .vs-list,
+  main .vastu .vs-print-report,
+  main .vastu .site-summary,
+  main .vastu .vs-note {
+    break-inside: auto;
+  }
+  main .vastu .vs-measures {
+    break-inside: avoid;
+    margin-top: 7px;
+  }
+  main .vastu .vs-list,
+  main .vastu .vs-measures,
+  main .vastu .vs-note {
+    border-color: #c8beb5;
+  }
+  main .vastu .vs-heading,
+  main .vastu .vs-print-report > h2,
+  main .vastu .vs-measures .vs-heading,
+  main .vastu .vs-note > h2 {
+    break-after: avoid;
+  }
+  main .vastu .vs-heading h2,
+  main .vastu .vs-print-report > h2,
+  main .vastu .vs-reading h3,
+  main .vastu .vs-note > h2,
+  main .vastu .site-row strong {
+    color: #221833;
+  }
+  main .vastu .vs-row,
+  main .vastu .vs-row[aria-pressed='true'] {
+    padding: 4.5px 6px;
+    border-color: #d6cec6;
+    break-inside: avoid;
+  }
+  main .vastu .vs-number {
+    border: 1px solid #6b4f8c;
+    background: #f2edf8;
+    color: #2b1546;
+  }
+  main .vastu .vs-status {
+    padding: 1px 5px;
+    border: 1px solid #4a4354;
+    font-weight: 650;
+  }
+  main .vastu .vs-match {
+    color: #164d39;
+    background: #e8f5ee;
+    border: 1px solid #164d39;
+  }
+  main .vastu .vs-review {
+    color: #6b3407;
+    background: #fdf0de;
+    border: 1.5px solid #6b3407;
+  }
+  main .vastu .vs-mixed {
+    color: #632b11;
+    background: #f8ece4;
+    border: 1.25px dashed #632b11;
+  }
+  main .vastu .vs-empty {
+    color: #423c4a;
+    background: #f2eff5;
+    border: 1px dotted #5f596e;
+  }
+  main .vastu .vs-print-report {
+    margin-top: 8px;
+  }
+  main .vastu .vs-print-report article {
+    break-inside: avoid;
+    padding: 4px 0;
+    border-bottom: 1px solid #d5cdc4;
+  }
+  main .vastu .vs-reading .vs-bearing,
+  main .vastu .vs-equation,
+  main .vastu .site-row small {
+    color: #3e2063;
+  }
+  main .vastu .vs-reading .vs-meta,
+  main .vastu .vs-measure-content .vs-meta,
+  main .vastu .vs-summary,
+  main .vastu .vs-name small,
+  main .vastu .site-row p,
+  main .vastu .site-outline figcaption,
+  main .vastu .settings {
+    color: #3f384a;
+  }
+  main .vastu .site-outline strong {
+    color: #221833;
+  }
+  main .vastu .vs-reading .vs-warning {
+    color: #4a2a0b;
+    border-left: 2px solid #9a7440;
+    padding-left: 6px;
+  }
+  main .vastu .vs-options {
+    color: #2a1d3d;
+  }
+  main .vastu .vs-attributes {
+    background: #faf7f3;
+    border: 1px solid #d5c9ba;
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-top: 2px;
+  }
+  main .vastu .vs-measure-content {
+    padding: 5px 8px;
+  }
+  main .vastu .vs-attributes span {
+    color: #4d4133;
+  }
+  main .vastu .vs-attributes strong {
+    color: #221833;
+  }
+  main .vastu .site-summary {
+    border-radius: 0;
+    border-inline: 1px solid #cfc7be;
+    border-top: 1px solid #cfc7be;
+    border-bottom: 1px solid #cfc7be;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  main .vastu .site-summary .vs-heading {
+    background: #f8f7fa;
+    border-bottom: 1px solid #cfc7be;
+  }
+  main .vastu .site-summary .site-outline {
+    margin: 8px 10px 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e0d8cf;
+    break-inside: avoid;
+  }
+  main .vastu .site-outline svg {
+    filter: contrast(1.08);
+  }
+  main .vastu .site-row {
+    break-inside: avoid;
+    padding: 7px 10px;
+    border-top: 1px solid #dfd7ce;
+  }
+  main .vastu .vs-note p {
+    color: #282138;
+  }
 }
