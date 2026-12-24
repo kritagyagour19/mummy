@@ -1,3 +1,4 @@
+import { VastuStudy } from './VastuStudy'
 import { useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react'
 import {
   BookOpen,
@@ -35,6 +36,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
   const { t } = lang
   const [p, set] = useState<Property>(exampleHome)
   const [id, setId] = useState<string>()
+  const [studyKey, setStudyKey] = useState(0)
   const [dirty, setDirty] = useState(false)
   const [image, setImage] = useState<string>()
   const [selected, select] = useState(0)
@@ -92,6 +94,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
     setMode('place')
   }
   function load(property: Property, key?: string, url?: string) {
+    setStudyKey((n) => n + 1)
     set(property)
     setId(key)
     setImage(url)
@@ -166,7 +169,16 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
       if (!Number.isFinite(aspect) || aspect <= 0) throw new Error()
       if (example) {
         if (!canSwitch()) return
-        load({ ...newProperty(name, suggestedClient), plan: 'local', aspect }, undefined, url)
+        load(
+          {
+            ...newProperty(name, suggestedClient),
+            site: p.site?.industrial ? { industrial: true } : undefined,
+            plan: 'local',
+            aspect,
+          },
+          undefined,
+          url,
+        )
         setDirty(true)
       } else {
         const reuse = data.has('same')
@@ -228,7 +240,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
   const use = t(...activities[current.room.use])
   const help =
     mode === 'center'
-      ? t('Tap the centre of the home on the plan.', 'नक्शे पर घर के केंद्र को टैप करें।')
+      ? t('Tap the centre of the property on the plan.', 'नक्शे पर संपत्ति के केंद्र को टैप करें।')
       : mode === 'north'
         ? t('From the centre, tap towards north on the drawing.', 'केंद्र से नक्शे पर उत्तर की ओर टैप करें।')
         : t('Tap to place ', 'टैप करके स्थान चुनें · ') + use + t(', or enter a bearing.', ' या डिग्री भरें।')
@@ -286,7 +298,9 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
           <div className="birthline">
             <span>
               <Compass />
-              {t('Residential Vastu', 'आवासीय वास्तु')}
+              {p.site?.industrial
+                ? t('Industrial Vastu', 'औद्योगिक वास्तु')
+                : t('Residential Vastu', 'आवासीय वास्तु')}
             </span>
             {p.client && (
               <span>
@@ -311,104 +325,112 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
           </button>
         </div>
       </div>
-      <div className="vs-workspace">
-        <section className="panel vs-compass">
-          <div className="vs-heading">
-            <h2>{labels.expand}</h2>
-            <div>
-              <button className="text-btn" onClick={() => open('plan')}>
-                <FileImage size={17} />
-                {image ? t('Plan options', 'नक्शे के विकल्प') : t('Upload plan', 'नक्शा लगाएँ')}
-              </button>
-              <button
-                className="icon-btn"
-                onClick={() => open('expand')}
-                aria-label={t('Expand compass', 'चक्र बड़ा करें')}
-              >
-                <Maximize2 size={17} />
+      <VastuStudy
+        key={studyKey}
+        lang={lang}
+        site={p.site ?? {}}
+        checks={checks}
+        change={(site) => change({ site })}
+      >
+        <div className="vs-workspace">
+          <section className="panel vs-compass">
+            <div className="vs-heading">
+              <h2>{labels.expand}</h2>
+              <div>
+                <button className="text-btn" onClick={() => open('plan')}>
+                  <FileImage size={17} />
+                  {image ? t('Plan options', 'नक्शे के विकल्प') : t('Upload plan', 'नक्शा लगाएँ')}
+                </button>
+                <button
+                  className="icon-btn"
+                  onClick={() => open('expand')}
+                  aria-label={t('Expand compass', 'चक्र बड़ा करें')}
+                >
+                  <Maximize2 size={17} />
+                </button>
+              </div>
+            </div>
+            {p.plan === 'local' && !image && (
+              <p className="vs-reattach">
+                {t(
+                  'Saved bearings shown. Reattach the original plan to see the room points.',
+                  'सहेजी डिग्री दिख रही हैं। बिंदु देखने के लिए मूल नक्शा फिर लगाएँ।',
+                )}
+              </p>
+            )}
+            <div className="vs-map">{dial}</div>
+            {controls}
+            <p className="vs-key">
+              {t('Inner ring · 16 zones', 'भीतर · 16 क्षेत्र')}
+              <span />
+              {t('Outer ring · 32 entrances', 'बाहर · 32 द्वार पद')}
+            </p>
+            {!p.site?.industrial && current.room.use === 'entrance' && (
+              <p className="vs-key vs-key-dot">
+                {t(
+                  'Green dots mark preferred entrances without conflicting guidance.',
+                  'हरे बिंदु बिना मतभेद वाले अनुकूल प्रवेश पद हैं।',
+                )}
+              </p>
+            )}
+          </section>
+          <section className="panel vs-list">
+            <div className="vs-heading">
+              <h2>{t('Placements', 'स्थान जाँच')}</h2>
+              <button className="text-btn" onClick={() => open('add')}>
+                <Plus size={17} />
+                {labels.add}
               </button>
             </div>
-          </div>
-          {p.plan === 'local' && !image && (
-            <p className="vs-reattach">
-              {t(
-                'Saved bearings shown. Reattach the original plan to see the room points.',
-                'सहेजी डिग्री दिख रही हैं। बिंदु देखने के लिए मूल नक्शा फिर लगाएँ।',
-              )}
-            </p>
-          )}
-          <div className="vs-map">{dial}</div>
-          {controls}
-          <p className="vs-key">
-            {t('Inner ring · 16 zones', 'भीतर · 16 क्षेत्र')}
-            <span />
-            {t('Outer ring · 32 entrances', 'बाहर · 32 द्वार पद')}
-          </p>
-          {current.room.use === 'entrance' && (
-            <p className="vs-key vs-key-dot">
-              {t(
-                'Green dots mark preferred entrances without conflicting guidance.',
-                'हरे बिंदु बिना मतभेद वाले अनुकूल प्रवेश पद हैं।',
-              )}
-            </p>
-          )}
-        </section>
-        <section className="panel vs-list">
-          <div className="vs-heading">
-            <h2>{t('Placements', 'स्थान जाँच')}</h2>
-            <button className="text-btn" onClick={() => open('add')}>
-              <Plus size={17} />
-              {labels.add}
-            </button>
-          </div>
-          <div className="vs-rows">
-            {checks.map((item, i) => (
-              <button className="vs-row" key={i} aria-pressed={selected === i} onClick={() => pick(i)}>
-                <span className="vs-number">{i + 1}</span>
-                <span className="vs-name">
-                  {item.room.name || t(...activities[item.room.use])}
-                  <small>
-                    {item.result
-                      ? item.result.code + ' · ' + degrees(item.bearing!)
-                      : t('Set position', 'स्थान चुनें')}
-                  </small>
+            <div className="vs-rows">
+              {checks.map((item, i) => (
+                <button className="vs-row" key={i} aria-pressed={selected === i} onClick={() => pick(i)}>
+                  <span className="vs-number">{i + 1}</span>
+                  <span className="vs-name">
+                    {item.room.name || t(...activities[item.room.use])}
+                    <small>
+                      {item.result
+                        ? item.result.code + ' · ' + degrees(item.bearing!)
+                        : t('Set position', 'स्थान चुनें')}
+                    </small>
+                  </span>
+                  <Status lang={lang} status={item.result?.verdict} />
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+            </div>
+            <div className="vs-active vs-screen" aria-live="polite">
+              <div className="vs-actions">
+                <span>
+                  {t('Selected point', 'चुना बिंदु')} {selected + 1}
                 </span>
-                <Status lang={lang} status={item.result?.verdict} />
-                <ChevronRight size={16} />
-              </button>
-            ))}
-          </div>
-          <div className="vs-active vs-screen" aria-live="polite">
-            <div className="vs-actions">
-              <span>
-                {t('Selected point', 'चुना बिंदु')} {selected + 1}
-              </span>
-              <button className="text-btn" onClick={() => open('room')}>
-                <Pencil size={14} />
-                {t('Edit bearing', 'डिग्री बदलें')}
+                <button className="text-btn" onClick={() => open('room')}>
+                  <Pencil size={14} />
+                  {t('Edit bearing', 'डिग्री बदलें')}
+                </button>
+              </div>
+              <Finding item={current} lang={lang} index={selected} />
+            </div>
+            <div className="vs-more">
+              <p className="vs-summary">
+                {t('Points placed', 'चिह्नित बिंदु')} {checks.filter((c) => c.result).length}/{checks.length} ·{' '}
+                {t('To review', 'समीक्षा के लिए')} {reviewCount}
+              </p>
+              <button className="text-btn vs-screen" onClick={() => open('reference')}>
+                <BookOpen size={16} />
+                {labels.reference}
               </button>
             </div>
-            <Finding item={current} lang={lang} index={selected} />
-          </div>
-          <div className="vs-more">
-            <p className="vs-summary">
-              {t('Points placed', 'चिह्नित बिंदु')} {checks.filter((c) => c.result).length}/{checks.length} ·{' '}
-              {t('To review', 'समीक्षा के लिए')} {reviewCount}
-            </p>
-            <button className="text-btn vs-screen" onClick={() => open('reference')}>
-              <BookOpen size={16} />
-              {labels.reference}
-            </button>
-          </div>
+          </section>
+        </div>
+        <section className="vs-print-report">
+          <h2>{t('Placement details', 'स्थान का विवरण')}</h2>
+          {checks.map((item, i) => (
+            <Finding key={i} item={item} lang={lang} index={i} print />
+          ))}
         </section>
-      </div>
-      <section className="vs-print-report">
-        <h2>{t('Placement details', 'स्थान का विवरण')}</h2>
-        {checks.map((item, i) => (
-          <Finding key={i} item={item} lang={lang} index={i} print />
-        ))}
-      </section>
-      <Measurements lang={lang} size={p.size} edit={() => open('measure')} />
+        <Measurements lang={lang} size={p.size} edit={() => open('measure')} />
+      </VastuStudy>
       {p.note && (
         <section className="panel vs-note">
           <h2>{t('Consultation notes', 'परामर्श के नोट्स')}</h2>
@@ -418,8 +440,8 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
       <div className="settings">
         <p>
           {t(
-            'Bearings run clockwise from north at the centre of the home. Room checks use 16 zones. The main entrance uses 32 equal sectors.',
-            'घर के केंद्र से उत्तर को आधार मानकर घड़ी की दिशा में मापें। कमरे 16 क्षेत्रों और मुख्य द्वार 32 समान पदों से जाँचे जाते हैं।',
+            'Bearings run clockwise from north at the centre of the property. Room checks use 16 zones. The main entrance uses 32 equal sectors.',
+            'संपत्ति के केंद्र से उत्तर को आधार मानकर घड़ी की दिशा में मापें। कमरे 16 क्षेत्रों और मुख्य द्वार 32 समान पदों से जाँचे जाते हैं।',
           )}
         </p>
         <p>
@@ -459,13 +481,16 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
           )}
           {(dialog === 'add' || dialog === 'room') && (
             <PlacementForm
+              industrial={!!p.site?.industrial}
               lang={lang}
               initial={dialog === 'room' ? current : undefined}
               submit={editRoom}
               remove={remove}
             />
           )}
-          {dialog === 'reference' && <Reference lang={lang} initial={current.room.use} />}
+          {dialog === 'reference' && (
+            <Reference industrial={!!p.site?.industrial} lang={lang} initial={current.room.use} />
+          )}
           {dialog === 'measure' && (
             <DimensionsForm
               lang={lang}

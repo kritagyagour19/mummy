@@ -1,3 +1,5 @@
+import { factoryMatch, isIndustrial } from '../data/industry'
+import { gateCheck, type Site } from './site'
 import { wrap } from './angles'
 import { entries, zones, type Activity, type verdicts } from '../data/vastu'
 
@@ -8,6 +10,7 @@ export type Location = number | Point | null
 export type Placement = { use: Activity; name: string; at: Location }
 export type Dimensions = { length: number; width: number } // whole inches
 export type Property = {
+  site?: Site
   name: string
   client: string
   north: number
@@ -87,6 +90,7 @@ export function clockForZone(index: number) {
 }
 
 export function roomVerdict(use: Exclude<Activity, 'entrance'>, zone: (typeof zones)[number]): Verdict {
+  if (isIndustrial(use)) return factoryMatch(use, zone.code) ? 'match' : 'review'
   const yes = zone.accepts.includes(use),
     no = zone.avoids.includes(use)
   if ((yes && no) || zone.unclear?.includes(use)) return 'mixed'
@@ -133,7 +137,13 @@ export function checkBearing(use: Activity, angle: number) {
 export function inspect(p: Property) {
   return p.rooms.map((room) => {
     const bearing = bearingOf(room.at, p)
-    return { room, bearing, result: bearing === null ? null : checkBearing(room.use, bearing) }
+    const result = bearing === null ? null : checkBearing(room.use, bearing)
+    const industrial = !!p.site?.industrial
+    const incompatible = room.use !== 'entrance' && isIndustrial(room.use) !== industrial
+    const gate = industrial && room.use === 'entrance' ? p.site : undefined
+    if (result && gate) result.verdict = gateCheck(gate, result.code).status
+    if (result && incompatible) result.verdict = 'unknown'
+    return { room, bearing, result, gate, incompatible }
   })
 }
 export type Inspection = ReturnType<typeof inspect>[number]

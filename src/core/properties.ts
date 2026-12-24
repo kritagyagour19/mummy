@@ -1,3 +1,4 @@
+import { validSite } from './site'
 import { activities } from '../data/vastu'
 import { aaya, type Point, type Property } from './vastu'
 
@@ -29,6 +30,7 @@ function validate(p: SavedProperty) {
     )
   )
     throw new Error('Invalid property')
+  if (p.site !== undefined && !validSite(p.site)) throw new Error('Invalid site')
   if (p.size !== undefined) aaya(p.size)
 }
 
@@ -54,6 +56,7 @@ export function saveProperty(p: Property, id?: string) {
     note: p.note,
     plan: p.plan,
     size: p.size,
+    site: p.site,
   }
   validate(record)
   localStorage.setItem(key, JSON.stringify([record, ...records.filter((x) => x.id !== record.id)]))

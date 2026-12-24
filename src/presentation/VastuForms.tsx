@@ -1,3 +1,4 @@
+import { isIndustrial } from '../data/industry'
 import { useState, type FormEvent } from 'react'
 import { Check, Trash2 } from 'lucide-react'
 import type { Lang } from '../data/terms'
@@ -17,17 +18,19 @@ export function degrees(n: number) {
 }
 
 export function PlacementForm({
+  industrial,
   lang: { t },
   initial,
   submit,
   remove,
 }: {
   lang: Lang
+  industrial: boolean
   initial?: Inspection
   submit: (room: Placement) => void
   remove: () => void
 }) {
-  const [use, setUse] = useState<Activity>(initial?.room.use ?? 'kitchen')
+  const [use, setUse] = useState<Activity>(initial?.room.use ?? (industrial ? 'raw' : 'kitchen'))
   const [at, setAt] = useState(initial?.bearing == null ? '' : String(Number(initial.bearing.toFixed(5))))
   const [changed, setChanged] = useState(false)
   const door = use === 'entrance'
@@ -51,6 +54,7 @@ export function PlacementForm({
           <select value={use} onChange={(e) => setUse(e.target.value as Activity)}>
             {Object.entries(activities)
               .slice(1)
+              .filter(([key]) => isIndustrial(key) === industrial || key === initial?.room.use)
               .map(([key, pair]) => (
                 <option value={key} key={key}>
                   {t(...pair)}
@@ -70,8 +74,8 @@ export function PlacementForm({
       </label>
       <div className="vs-guidance">
         {t(
-          'Measure clockwise from north at the centre of the home, towards the middle of the doorway or room. Leave blank to place it on the map.',
-          'घर के केंद्र से दरवाज़े या कमरे के मध्य तक की दिशा उत्तर से घड़ी की दिशा में मापें। नक्शे पर रखने के लिए खाली छोड़ें।',
+          'Measure clockwise from north at the centre of the property, towards the middle of the doorway or room. Leave blank to place it on the map.',
+          'संपत्ति के केंद्र से दरवाज़े या कमरे के मध्य तक की दिशा उत्तर से घड़ी की दिशा में मापें। नक्शे पर रखने के लिए खाली छोड़ें।',
         )}
       </div>
       <div className="split">

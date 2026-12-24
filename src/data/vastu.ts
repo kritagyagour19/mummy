@@ -1,3 +1,4 @@
+import { industrialUses } from './industry'
 import type { TextPair } from './readingText'
 
 export const activities = {
@@ -12,6 +13,7 @@ export const activities = {
   drawing: ['Drawing room', 'बैठक'],
   guest: ['Guest room', 'अतिथि कक्ष'],
   store: ['Storeroom', 'भंडार कक्ष'],
+  ...industrialUses,
 } satisfies Record<string, TextPair>
 
 export type Activity = keyof typeof activities

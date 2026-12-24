@@ -208,7 +208,7 @@ export function VastuDial({
             <text {...polar(mid, 277)} fontSize="15.5" fontWeight="650" fill={chosen ? '#fff' : '#60442d'}>
               {entry.code}
             </text>
-            {door && entry.preferred && !entry.conflict && (
+            {door && !property.site?.industrial && entry.preferred && !entry.conflict && (
               <circle cx={polar(mid, 293).x} cy={polar(mid, 293).y} r="3.5" fill="#29745a" />
             )}
           </g>

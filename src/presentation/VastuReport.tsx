@@ -1,3 +1,5 @@
+import { factoryRules, isIndustrial } from '../data/industry'
+import { gateAdvice } from '../core/site'
 import { useState } from 'react'
 import { Check, CircleHelp, Info, Pencil, Ruler, ScanEye, Scale } from 'lucide-react'
 import type { Lang } from '../data/terms'
@@ -25,7 +27,14 @@ export function Status({ status, lang: { t } }: { status?: Verdict; lang: Lang }
   )
 }
 
-function explanation({ room, result }: Inspection, { t }: Lang) {
+export function explanation({ room, result, gate, incompatible }: Inspection, lang: Lang) {
+  const { t } = lang
+  if (incompatible)
+    return t(
+      'Edit the room type to match this property use, or switch the review type in Industrial.',
+      'संपत्ति के अनुसार कमरे का उपयोग बदलें या औद्योगिक खंड में समीक्षा का प्रकार बदलें।',
+    )
+  if (gate) return gateAdvice(gate, result?.code, lang).detail
   if (!result)
     return room.at === null
       ? t('Enter the bearing or tap the map to locate this point.', 'इस बिंदु के लिए डिग्री भरें या नक्शे पर टैप करें।')
@@ -33,6 +42,15 @@ function explanation({ room, result }: Inspection, { t }: Lang) {
           'This point is at the centre. Move it away from the centre to read its direction.',
           'यह बिंदु केंद्र पर है। दिशा जानने के लिए इसे केंद्र से दूर रखें।',
         )
+  if (isIndustrial(room.use)) {
+    const rule = factoryRules[room.use]
+    const guide = rule.avoid
+      ? t('Avoid ', 'इनसे बचें ') + rule.avoid
+      : t('Preferred zones ', 'अनुकूल क्षेत्र ') + rule.prefer
+    return (
+      guide + ' · ' + t('Industrial', 'औद्योगिक') + ' ' + rule.page + (rule.tip ? ' · ' + t(...rule.tip) : '')
+    )
+  }
   if (room.use === 'entrance') {
     if (result.verdict === 'mixed')
       return t(
@@ -118,7 +136,11 @@ export function Finding({
         </>
       )}
       <p
-        className={room.use !== 'entrance' && r && ['match', 'review'].includes(r.verdict) ? 'vs-screen' : ''}
+        className={
+          !isIndustrial(room.use) && room.use !== 'entrance' && r && ['match', 'review'].includes(r.verdict)
+            ? 'vs-screen'
+            : ''
+        }
       >
         {explanation(item, lang)}
       </p>
@@ -146,7 +168,7 @@ export function Finding({
             )}
         </p>
       )}
-      {r && r.verdict !== 'match' && (
+      {!item.incompatible && !item.gate && !isIndustrial(room.use) && r && r.verdict !== 'match' && (
         <p className="vs-options">
           <b>{t('Preferred alternatives', 'अनुकूल विकल्प')}</b> {alternatives(room.use).join(' · ')}
         </p>
@@ -245,9 +267,19 @@ export function Measurements({
   )
 }
 
-export function Reference({ lang, initial }: { lang: Lang; initial: Activity }) {
+export function Reference({
+  lang,
+  initial,
+  industrial,
+}: {
+  lang: Lang
+  initial: Activity
+  industrial: boolean
+}) {
   const { t } = lang
-  const [use, setUse] = useState(initial)
+  const [use, setUse] = useState<Activity>(
+    initial !== 'entrance' && isIndustrial(initial) !== industrial ? 'entrance' : initial,
+  )
   const door = use === 'entrance'
   const sectors = door ? entries : zones
   return (
@@ -255,23 +287,30 @@ export function Reference({ lang, initial }: { lang: Lang; initial: Activity }) 
       <label className="vs-expanded-choice">
         {t('Compare positions for', 'स्थान की तुलना करें')}
         <select value={use} onChange={(e) => setUse(e.target.value as Activity)}>
-          {Object.entries(activities).map(([key, pair]) => (
-            <option value={key} key={key}>
-              {t(...pair)}
-            </option>
-          ))}
+          {Object.entries(activities)
+            .filter(([key]) => key === 'entrance' || isIndustrial(key) === industrial)
+            .map(([key, pair]) => (
+              <option value={key} key={key}>
+                {t(...pair)}
+              </option>
+            ))}
         </select>
       </label>
       <p className="vs-guidance">
-        {door
+        {industrial
           ? t(
-              'The door lesson favours 12 sectors. The entrance worksheet disagrees on E5 and S3.',
-              'द्वार के पाठ में 12 पद अनुकूल हैं। प्रवेश तालिका में E5 और S3 पर मतभेद है।',
+              'For the gate, use the full span in Industrial. Room comparisons use the industrial lesson.',
+              'द्वार का पूरा फैलाव औद्योगिक खंड में चुनें। कमरे औद्योगिक पाठ के अनुसार जाँचे जाते हैं।',
             )
-          : t(
-              'The 16 zones follow the activity table. A missing or conflicting entry requires separate review.',
-              '16 क्षेत्रों के लिए उपयोग तालिका ली गई है। अधूरी या विरोधी जानकारी अलग से जाँचें।',
-            )}
+          : door
+            ? t(
+                'The door lesson favours 12 sectors. The entrance worksheet disagrees on E5 and S3.',
+                'द्वार के पाठ में 12 पद अनुकूल हैं। प्रवेश तालिका में E5 और S3 पर मतभेद है।',
+              )
+            : t(
+                'The 16 zones follow the activity table. A missing or conflicting entry requires separate review.',
+                '16 क्षेत्रों के लिए उपयोग तालिका ली गई है। अधूरी या विरोधी जानकारी अलग से जाँचें।',
+              )}
       </p>
       <div
         key={use}
@@ -302,7 +341,7 @@ export function Reference({ lang, initial }: { lang: Lang; initial: Activity }) 
                   {t(...el.name)} · {t(...el.color)} · {t(...el.metal)}
                 </p>
               </div>
-              <Status lang={lang} status={r.verdict} />
+              <Status lang={lang} status={industrial && door ? 'unknown' : r.verdict} />
             </div>
           )
         })}

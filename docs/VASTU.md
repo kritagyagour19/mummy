@@ -1,4 +1,4 @@
-# Residential Vastu
+# Residential and industrial Vastu
 
 ## During a consultation
 
@@ -11,7 +11,7 @@
 
 ## Storage
 
-**Save** keeps the property label, client label, placements, alignment, dimensions and notes in unencrypted local storage on this browser. The property book is independent of saved birth records. Anyone with access to the same browser profile can read it. Delete saved properties through **Properties**. Deleting a saved copy leaves the open review in memory until you change properties or reload.
+**Save** keeps the property label, client label, placements, alignment, dimensions, observations, property use, gate span, slope and notes in unencrypted local storage on this browser. The property book is independent of saved birth records. Anyone with access to the same browser profile can read it. Delete saved properties through **Properties**. Deleting a saved copy leaves the open review in memory until you change properties or reload.
 
 Images stay in memory. They are never uploaded or written to local storage. When reopening a review, reattach the same image with the same crop and orientation to restore the overlay. An aspect ratio check catches some mismatches, but cannot verify image identity. Attaching a different plan or removing a plan preserves the measured bearings and clears the old point coordinates. Recheck the centre and north after changing images.
 
@@ -24,4 +24,17 @@ Images stay in memory. They are never uploaded or written to local storage. When
 - Element membership follows the listed zones. The timing lesson supplies the SE and SSE themes where the summary sheet reverses them. Traditional time periods start at midnight in north and advance by 90 minutes per zone. These are symbolic times, independent of sunrise and time zone.
 - For a rectangle, Aaya is the remainder of the square-foot area divided by eight. Vyaya is the remainder of three times that area divided by eight. The calculation uses whole square inches internally. Compare zero as zero. The direction table uses E, SE, S, SW, W, NW, N, NE for 1 through 8, mapping zero to 8 only for that lookup. No direction is inferred from a fractional remainder. The small-measure alternative using different units is outside this calculation.
 
-Use this as a traditional discussion aid. It does not predict personal outcomes or assess construction safety. This version covers one residential plan at a time. Industrial layouts, land selection, remedies and ritual procedures are outside this release.
+## Additional checks
+
+1. **45 Devtas** displays the 81-pada diagram with north up. Select a field by its position or name. Compare the related sectors and marked points against the plan, then record one observation per field. A bearing gives direction but cannot establish depth. The eight inner fields near the corners have themes and sector links only. The centre and four inner cardinal fields include a free-space check. The outer fields use selected worksheet examples and exclusions. Unlisted observations remain unrated. A dot indicates a recorded observation.
+2. **Plot** takes the surveyed base shape separately from room dimensions. Choose the longer axis for rectangles. For a trapezoid, identify the side and the direction of its outward slope. Record each corner as intact, cut or extended. An unchecked northeast corner leaves the Gaumukhi check open. The residential and industrial lessons treat northeast extensions differently.
+3. **Industrial** switches the current property to factory rules. **Layout → Add room** now offers thirteen industrial uses. Existing points keep their coordinates. Use **Edit bearing** to change their use when needed. Select every sector occupied by a single gate and use the layout to check its midpoint. A midpoint by itself cannot establish gate width. S3 + S4 and the two conditional west spans require a manual proportion check. Moderate grades are flagged for discussion. Record the slope from high to low.
+4. **Recommendations** lists observations for review first, followed by mixed, unlisted and preferred entries. This order is a presentation choice. The app assigns no overall score. Confirm measurements after changing the plan, centre or north. Corner, gate and field observations are entered manually and stay fixed. Save and reopen through **Properties**. Print in the selected language.
+
+## Lesson references
+
+- The 81-pada figure comes from *12 Zones And Timing*, page 1. Field themes and examples draw on *45 Devta Pad* and the Devta and Entrance sheets. The two-letter keys in the inner grid are display abbreviations.
+- *Shape of Plot*, pages 2–15, covers the outlines and corner comparisons.
+- *Industrial Vastu*, pages 3–5, 12–14, 20–28, 31 and 42, supplies slopes, gate ranges, work areas, corners and the rectangular plot preference.
+
+Use these traditional associations for discussion. They do not predict outcomes or assess construction safety. Consult qualified professionals for engineering, safety and structural decisions.
