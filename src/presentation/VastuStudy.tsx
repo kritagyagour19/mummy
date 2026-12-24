@@ -1,5 +1,6 @@
+import { PlotPreview } from './PlotPreview'
 import { useState, type ReactNode } from 'react'
-import { siteAdvice, gateAdvice, type Site, type Advice } from '../core/site'
+import { officeAdvice, fieldValues, siteAdvice, gateAdvice, type Site, type Advice } from '../core/site'
 import { alternatives, type Inspection } from '../core/vastu'
 import { changes, corners, devtas, mandala, observations, shapes, type Observation } from '../data/site'
 import { gateRatings, conditionalGates, isIndustrial, slopes } from '../data/industry'
@@ -36,11 +37,12 @@ function Fields({ site, lang, checks, change, items }: Props & { items: Advice[]
   const { t } = lang
   const [id, select] = useState('BR')
   const field = cells.find((d) => d.id === id)!
-  const item = items.find((i) => i.key === id)
+  const results = items.filter((i) => i.key === id || i.key.startsWith(id + '-'))
+  const values = fieldValues(site.fields?.[id])
   const points = checks.filter((c) => c.result && field.sectors.includes(c.result.entry.code))
-  function record(value: string) {
+  function record(next: Observation[]) {
     const fields = { ...site.fields }
-    if (value) fields[id] = value as Observation
+    if (next.length) fields[id] = next.length === 1 ? next[0] : next
     else delete fields[id]
     change({ ...site, fields })
   }
@@ -123,17 +125,49 @@ function Fields({ site, lang, checks, change, items }: Props & { items: Advice[]
           )}
           <label>
             {t('Observed here', 'यहाँ क्या है')}
-            <select value={site.fields?.[id] ?? ''} onChange={(e) => record(e.target.value)}>
-              <option value="">{t('Not checked', 'जाँच बाकी')}</option>
+            <select
+              value=""
+              onChange={(e) => {
+                if (e.target.value) record([...values, e.target.value as Observation])
+              }}
+            >
+              <option value="">
+                {values.length ? t('Add observation', 'अवलोकन जोड़ें') : t('Not checked', 'जाँच बाकी')}
+              </option>
               {Object.entries(observations).map(([k, v]) => (
-                <option key={k} value={k}>
+                <option
+                  key={k}
+                  value={k}
+                  disabled={
+                    values.includes(k as Observation) ||
+                    values.includes('open') ||
+                    (k === 'open' && values.length > 0) ||
+                    (k === 'cut' && values.includes('extension')) ||
+                    (k === 'extension' && values.includes('cut'))
+                  }
+                >
                   {t(...v)}
                 </option>
               ))}
             </select>
           </label>
+          {values.length > 0 && (
+            <div className="site-observations">
+              {values.map((v) => (
+                <button
+                  key={v}
+                  aria-label={t('Remove ', 'हटाएँ ') + t(...observations[v])}
+                  onClick={() => record(values.filter((x) => x !== v))}
+                >
+                  {t(...observations[v])} <span aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        {item && <Row item={item} lang={lang} />}
+        {results.map((item) => (
+          <Row key={item.key} item={item} lang={lang} />
+        ))}
       </section>
     </div>
   )
@@ -191,12 +225,23 @@ function Plot({ site, lang, change, items }: Props & { items: Advice[] }) {
               </label>
             ))}
           </div>
+          {site.industrial && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={!!site.westCut}
+                onChange={(e) => change({ ...site, westCut: e.target.checked })}
+              />
+              {t('Cut along the west side', 'पश्चिमी सीमा पर कटाव')}
+            </label>
+          )}
         </div>
       </section>
       <section className="panel">
         <div className="vs-heading">
           <h2>{t('Cuts and extensions', 'कटाव और विस्तार')}</h2>
         </div>
+        <PlotPreview site={site} lang={lang} />
         <div className="site-corners">
           {corners.map((c) => {
             const v = site.corners?.[c]
@@ -209,7 +254,7 @@ function Plot({ site, lang, change, items }: Props & { items: Advice[] }) {
           })}
         </div>
         {items
-          .filter((i) => i.key === 'shape' || corners.some((c) => c === i.key))
+          .filter((i) => i.key === 'shape' || i.key === 'westCut' || corners.some((c) => c === i.key))
           .map((i) => (
             <Row key={i.key} item={i} lang={lang} />
           ))}
@@ -338,6 +383,11 @@ export function VastuStudy({ children, ...props }: Props & { children: ReactNode
   const items = siteAdvice(site, lang, checks[0].result?.code)
   const all = [...items]
   for (const [i, c] of checks.entries()) {
+    if (site.industrial) {
+      for (const row of officeAdvice(c.room, lang, i + 1)) {
+        all.push({ ...row, title: readingName(c, lang) + ' · ' + row.title })
+      }
+    }
     if (c.gate || (!c.result && !c.incompatible)) continue
     const { result: r, room } = c
     const status = r?.verdict ?? 'unknown'
@@ -392,6 +442,7 @@ export function VastuStudy({ children, ...props }: Props & { children: ReactNode
           <h2>{tabs[4]}</h2>
           <span>{site.industrial ? t('Industrial', 'औद्योगिक') : t('Residential', 'आवासीय')}</span>
         </div>
+        <PlotPreview site={site} lang={lang} />
         {!all.length && (
           <p className="site-row">
             {t(

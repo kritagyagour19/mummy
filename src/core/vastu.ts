@@ -1,4 +1,4 @@
-import { factoryMatch, isIndustrial } from '../data/industry'
+import { factoryMatch, isIndustrial, type OfficeAnswers } from '../data/industry'
 import { gateCheck, type Site } from './site'
 import { wrap } from './angles'
 import { entries, zones, type Activity, type verdicts } from '../data/vastu'
@@ -7,7 +7,7 @@ export const arc = 360 / 32
 export type Verdict = keyof typeof verdicts
 export type Point = { x: number; y: number }
 export type Location = number | Point | null
-export type Placement = { use: Activity; name: string; at: Location }
+export type Placement = { use: Activity; name: string; at: Location; office?: OfficeAnswers }
 export type Dimensions = { length: number; width: number } // whole inches
 export type Property = {
   site?: Site

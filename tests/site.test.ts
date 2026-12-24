@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { gateCheck, siteAdvice, validSite, type Site } from '../src/core/site'
+import { officeAdvice, gateCheck, siteAdvice, validSite, type Site } from '../src/core/site'
 import { alternatives, inspect, newProperty } from '../src/core/vastu'
 import { devtas, mandala, shapes, corners } from '../src/data/site'
-import { industrialUses, gateRatings, conditionalGates } from '../src/data/industry'
+import { validOffice, industrialUses, gateRatings, conditionalGates } from '../src/data/industry'
 import { language } from '../src/data/terms'
 
 const advice = (s: Site) => siteAdvice(s, language(false))
@@ -112,5 +112,49 @@ describe('Industrial checks', () => {
       null,
     ])
       expect(validSite(item as Site)).toBe(false)
+  })
+})
+
+describe('Detailed observations', () => {
+  it('retains several independent observations per field and reads older records', () => {
+    const fields: Site['fields'] = { BR: ['pillar', 'wall'], E3: 'toilet' }
+    expect(validSite({ fields })).toBe(true)
+    const rows = advice({ fields })
+    expect(new Set(rows.map((r) => r.key)).size).toEqual(3)
+    expect(rows.map((r) => r.title)).toEqual(['Jayant · Toilet', 'Brahma · Pillar', 'Brahma · Wall'])
+    for (const values of [
+      ['cut', 'extension'],
+      ['wall', 'wall'],
+      ['pillar', 'open'],
+      [],
+      ['wall', 'wrong'],
+    ]) {
+      expect(validSite({ fields: { BR: values } } as Site)).toBe(false)
+    }
+  })
+  it('keeps the west boundary and centre pit checks industrial', () => {
+    const site: Site = { westCut: true, fields: { BR: 'pit' }, shape: 'ns' }
+    expect(advice(site).map((r) => r.status)).toEqual(['match', 'unknown'])
+    expect(advice({ ...site, industrial: true }).map((r) => r.status)).toEqual(['review', 'review', 'review'])
+  })
+  it('checks the actual gate continuity through north and east', () => {
+    expect(gateCheck({ gate: ['N8', 'E1'] }).corner).toBe(true)
+    expect(gateCheck({ gate: ['N4', 'E4'] }).disconnected).toBe(true)
+    expect(gateCheck({ gate: ['N4', 'E4'] }).corner).toBe(false)
+  })
+  it('evaluates facing and table placement independently of room location', () => {
+    const office = { accountsFacing: 'S', tableWall: 'no' }
+    expect(validOffice('accounts', office)).toBe(true)
+    expect(validOffice('staff', office)).toBe(false)
+    expect(validOffice('accounts', { accountsFacing: 'other' })).toBe(false)
+    const rows = officeAdvice({ use: 'accounts', name: '', at: 0, office }, language(false), 1)
+    expect(rows.map((r) => r.status)).toEqual(['review', 'match'])
+    expect(
+      officeAdvice(
+        { use: 'conference', name: '', at: null, office: { longAxis: 'ew', speakerFacing: 'N' } },
+        language(true),
+        3,
+      ).map((r) => r.status),
+    ).toEqual(['match', 'review'])
   })
 })

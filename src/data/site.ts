@@ -28,6 +28,7 @@ export const shapes = {
 // Entrance sheet, rows 2–46. A blank condition means the sheet gives no use test.
 export const observations = {
   open: ['Free space', 'खुला स्थान'],
+  pit: ['Pit', 'गड्ढा'],
   pillar: ['Pillar', 'स्तंभ'],
   wall: ['Wall', 'दीवार'],
   toilet: ['Toilet', 'शौचालय'],

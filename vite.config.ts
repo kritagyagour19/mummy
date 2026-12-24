@@ -7,7 +7,13 @@ export default defineConfig({
   build: {
     license: { fileName: 'licenses.md' },
     rollupOptions: {
-      output: { manualChunks: { astronomy: ['astronomy-engine'], temporal: ['@js-temporal/polyfill'] } },
+      output: {
+        manualChunks: {
+          'vastu-data': ['./src/data/site.ts', './src/data/industry.ts'],
+          astronomy: ['astronomy-engine'],
+          temporal: ['@js-temporal/polyfill'],
+        },
+      },
     },
   },
 })

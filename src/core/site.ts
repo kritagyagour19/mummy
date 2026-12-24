@@ -1,23 +1,50 @@
 import { changes, corners, devtas, fieldExamples, observations, shapes, type Observation } from '../data/site'
-import { conditionalGates, gateRatings, slopes } from '../data/industry'
+import {
+  conditionalGates,
+  gateRatings,
+  slopes,
+  officeChecks,
+  isIndustrial,
+  factoryRules,
+} from '../data/industry'
 import { entries } from '../data/vastu'
 import type { Lang } from '../data/terms'
-import type { Verdict } from './vastu'
+import type { Verdict, Placement } from './vastu'
 
 export type Site = {
   industrial?: boolean
   shape?: keyof typeof shapes
   corners?: Partial<Record<(typeof corners)[number], keyof typeof changes>>
-  fields?: Record<string, Observation>
+  fields?: Record<string, Observation | Observation[]>
+  westCut?: boolean
   gate?: string[]
   slope?: string
 }
 export type Advice = { key: string; title: string; status: Verdict; detail: string; source: string }
 const dict = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v)
+// Preserve records saved before a field could have several observations.
+export function fieldValues(value: Observation | Observation[] | undefined): Observation[] {
+  return Array.isArray(value) ? value : value === undefined ? [] : [value]
+}
+
+function validField(value: Observation | Observation[]) {
+  const values = fieldValues(value)
+  return (
+    values.length > 0 &&
+    new Set(values).size === values.length &&
+    values.every((v) => typeof v === 'string' && Object.hasOwn(observations, v)) &&
+    !(values.length > 1 && values.includes('open')) &&
+    !(values.includes('cut') && values.includes('extension'))
+  )
+}
+
 export function validSite(s: Site) {
   return (
     dict(s) &&
-    Object.keys(s).every((k) => ['industrial', 'shape', 'corners', 'fields', 'gate', 'slope'].includes(k)) &&
+    Object.keys(s).every((k) =>
+      ['industrial', 'shape', 'corners', 'fields', 'gate', 'slope', 'westCut'].includes(k),
+    ) &&
+    (s.westCut === undefined || typeof s.westCut === 'boolean') &&
     (s.industrial === undefined || typeof s.industrial === 'boolean') &&
     (s.shape === undefined || (typeof s.shape === 'string' && Object.hasOwn(shapes, s.shape))) &&
     (s.corners === undefined ||
@@ -27,10 +54,7 @@ export function validSite(s: Site) {
         ))) &&
     (s.fields === undefined ||
       (dict(s.fields) &&
-        Object.entries(s.fields).every(
-          ([k, v]) =>
-            devtas.some((d) => d.id === k) && typeof v === 'string' && Object.hasOwn(observations, v),
-        ))) &&
+        Object.entries(s.fields).every(([k, v]) => devtas.some((d) => d.id === k) && validField(v)))) &&
     (s.slope === undefined || slopes.includes(s.slope)) &&
     (s.gate === undefined ||
       (Array.isArray(s.gate) &&
@@ -45,22 +69,29 @@ export function gateCheck(site: Site, middle?: string) {
     .map((e) => e.code)
     .join(' ')
   const outside = !!middle && !site.gate?.includes(middle)
-  const corner = new Set(site.gate?.map((c) => c[0])).size > 1
+  const selected = new Set(site.gate)
+  // One continuous gate has one clockwise start, even across N8 / E1.
+  const starts = entries.filter(
+    (e, i) => selected.has(e.code) && !selected.has(entries[(i + entries.length - 1) % entries.length].code),
+  )
+  const disconnected = !!span && starts.length !== 1
+  const corner = !disconnected && new Set(site.gate?.map((c) => c[0])).size > 1
   const condition = conditionalGates[span]
   const rating = gateRatings[span]
-  const status: Verdict = !span
-    ? 'unknown'
-    : outside || corner || condition
-      ? 'review'
-      : !rating
-        ? 'unknown'
-        : rating[0] === 'Moderate'
-          ? 'review'
-          : 'match'
-  return { span, outside, corner, condition, rating, status }
+  const status: Verdict =
+    !span || disconnected
+      ? 'unknown'
+      : outside || corner || condition
+        ? 'review'
+        : !rating
+          ? 'unknown'
+          : rating[0] === 'Moderate'
+            ? 'review'
+            : 'match'
+  return { span, outside, corner, disconnected, condition, rating, status }
 }
 export function gateAdvice(site: Site, middle: string | undefined, { t }: Lang): Advice {
-  const { span, outside, corner, condition, rating, status } = gateCheck(site, middle)
+  const { span, outside, corner, disconnected, condition, rating, status } = gateCheck(site, middle)
   const base = {
     key: 'gate',
     status,
@@ -71,6 +102,14 @@ export function gateAdvice(site: Site, middle: string | undefined, { t }: Lang):
     return {
       ...base,
       detail: t('Select every sector covered by the gate in Industrial.', 'औद्योगिक खंड में द्वार के सभी पद चुनें।'),
+    }
+  if (disconnected)
+    return {
+      ...base,
+      detail: t(
+        'Select one continuous gate span. Check for skipped sectors or separate gates.',
+        'एक द्वार के लगातार पद चुनें। छूटे हुए पद या अलग द्वार की जाँच करें।',
+      ),
     }
   if (outside)
     return {
@@ -133,6 +172,7 @@ export function siteAdvice(site: Site, lang: Lang, middle?: string) {
     const ne = site.corners?.NE
     const status: Verdict = industrial
       ? ['ns', 'ew'].includes(shape) &&
+        !site.westCut &&
         !corners.some((c) => site.corners?.[c] && site.corners[c] !== 'intact')
         ? 'match'
         : 'review'
@@ -198,47 +238,73 @@ export function siteAdvice(site: Site, lang: Lang, middle?: string) {
     })
   }
   for (const d of devtas) {
-    const value = site.fields?.[d.id]
-    if (!value) continue
-    const status: Verdict = d.supports.includes(value)
-      ? 'match'
-      : d.avoids.includes(value)
-        ? value === 'door' && !industrial && entries.some((e) => e.code === d.id && e.conflict)
-          ? 'mixed'
-          : 'review'
-        : 'unknown'
-    const detail =
-      status === 'unknown'
-        ? t('No placement rule for this observation.', 'इस स्थिति का नियम उपलब्ध नहीं है।')
-        : status === 'mixed'
-          ? t(
-              'The residential door lesson and the field worksheet disagree. Verify the doorway.',
-              'आवासीय द्वार पाठ और पद तालिका में मतभेद है। द्वार की पुष्टि करें।',
-            )
-          : status === 'match'
-            ? t('The worksheet favours this use.', 'तालिका में यह उपयोग अनुकूल है।')
-            : d.supports.includes('open')
-              ? t(
-                  'The worksheet favours free space. Verify the obstruction on the plan.',
-                  'तालिका में खुला स्थान अनुकूल है। नक्शे पर अवरोध की पुष्टि करें।',
-                )
-              : t(
-                  'The worksheet advises against this use here. Confirm the field on the plan.',
-                  'तालिका में यह उपयोग वर्जित है। नक्शे से पद की पुष्टि करें।',
-                )
-    const example = status === 'review' && fieldExamples[d.id]
-    const option = example
-      ? t(' Worksheet example for discussion · ', ' चर्चा के लिए तालिका का उदाहरण · ') + t(...example)
-      : ''
-    list.push({
-      key: d.id,
-      title: t(...d.name) + ' · ' + t(...observations[value]),
-      detail: t(...d.theme) + ' · ' + detail + option,
-      status,
-      source: t('Entrance sheet', 'प्रवेश तालिका') + ' · ' + d.id,
-    })
+    const values = fieldValues(site.fields?.[d.id])
+    for (const value of values) {
+      const key = values.length === 1 ? d.id : d.id + '-' + value
+      if (industrial && d.id === 'BR' && value === 'pit') {
+        list.push({
+          key,
+          title: t('Brahma · Centre pit', 'ब्रह्मा · केंद्र में गड्ढा'),
+          status: 'review',
+          detail: t(
+            'Verify the pit against the marked centre. The lesson flags a pit in the Brahmasthan.',
+            'चिह्नित केंद्र से गड्ढे का स्थान मिलाएँ। पाठ में ब्रह्मस्थान के गड्ढे की समीक्षा दी है।',
+          ),
+          source: factory + '16–17',
+        })
+        continue
+      }
+      const status: Verdict = d.supports.includes(value)
+        ? 'match'
+        : d.avoids.includes(value)
+          ? value === 'door' && !industrial && entries.some((e) => e.code === d.id && e.conflict)
+            ? 'mixed'
+            : 'review'
+          : 'unknown'
+      const detail =
+        status === 'unknown'
+          ? t('No placement rule for this observation.', 'इस स्थिति का नियम उपलब्ध नहीं है।')
+          : status === 'mixed'
+            ? t(
+                'The residential door lesson and the field worksheet disagree. Verify the doorway.',
+                'आवासीय द्वार पाठ और पद तालिका में मतभेद है। द्वार की पुष्टि करें।',
+              )
+            : status === 'match'
+              ? t('The worksheet favours this use.', 'तालिका में यह उपयोग अनुकूल है।')
+              : d.supports.includes('open')
+                ? t(
+                    'The worksheet favours free space. Verify the obstruction on the plan.',
+                    'तालिका में खुला स्थान अनुकूल है। नक्शे पर अवरोध की पुष्टि करें।',
+                  )
+                : t(
+                    'The worksheet advises against this use here. Confirm the field on the plan.',
+                    'तालिका में यह उपयोग वर्जित है। नक्शे से पद की पुष्टि करें।',
+                  )
+      const example = status === 'review' && fieldExamples[d.id]
+      const option = example
+        ? t(' Worksheet example for discussion · ', ' चर्चा के लिए तालिका का उदाहरण · ') + t(...example)
+        : ''
+      list.push({
+        key,
+        title: t(...d.name) + ' · ' + t(...observations[value]),
+        detail: t(...d.theme) + ' · ' + detail + option,
+        status,
+        source: t('Entrance sheet', 'प्रवेश तालिका') + ' · ' + d.id,
+      })
+    }
   }
   if (industrial) {
+    if (site.westCut)
+      list.push({
+        key: 'westCut',
+        title: t('West side · Cut', 'पश्चिम दिशा · कटाव'),
+        status: 'review',
+        detail: t(
+          'Verify the west boundary against the survey. The industrial lesson flags a west-side cut separately from the corners.',
+          'पश्चिम सीमा को सर्वेक्षण से मिलाएँ। औद्योगिक पाठ में पश्चिम के कटाव की कोनों से अलग समीक्षा है।',
+        ),
+        source: factory + '16, 42',
+      })
     if (middle || site.gate?.length) list.push(gateAdvice(site, middle, lang))
     if (slope)
       list.push({
@@ -256,4 +322,26 @@ export function siteAdvice(site: Site, lang: Lang, middle?: string) {
       })
   }
   return list
+}
+
+export function officeAdvice(room: Placement, lang: Lang, point: number): Advice[] {
+  const { t } = lang
+  if (!isIndustrial(room.use) || !room.office) return []
+  const page = factoryRules[room.use].page
+  const rows: Advice[] = []
+  for (const [id, rule] of officeChecks(room.use)) {
+    const answer = room.office[id]
+    if (!answer) continue
+    const match = rule.preferred.includes(answer)
+    rows.push({
+      key: 'office-' + point + '-' + id,
+      title: t(...rule.label) + ' · ' + t(...rule.options[answer]),
+      status: match ? 'match' : 'review',
+      detail: match
+        ? t('This observation matches the office lesson.', 'यह अवलोकन कार्यालय के पाठ के अनुरूप है।')
+        : t(...rule.recommendation),
+      source: t('Layout point ', 'नक्शे का बिंदु ') + point + ' · ' + t('Industrial', 'औद्योगिक') + ' ' + page,
+    })
+  }
+  return rows
 }

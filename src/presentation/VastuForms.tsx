@@ -1,4 +1,4 @@
-import { isIndustrial } from '../data/industry'
+import { isIndustrial, officeChecks } from '../data/industry'
 import { useState, type FormEvent } from 'react'
 import { Check, Trash2 } from 'lucide-react'
 import type { Lang } from '../data/terms'
@@ -34,6 +34,7 @@ export function PlacementForm({
   const [at, setAt] = useState(initial?.bearing == null ? '' : String(Number(initial.bearing.toFixed(5))))
   const [changed, setChanged] = useState(false)
   const door = use === 'entrance'
+  const questions = officeChecks(use)
   const options = door ? entries : zones
   const valid = at !== '' && Number(at) >= 0 && Number(at) <= 360
   const result = valid ? checkBearing(use, Number(at)) : null
@@ -43,8 +44,17 @@ export function PlacementForm({
   }
   function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const name = String(new FormData(e.currentTarget).get('name') ?? '').trim()
-    submit({ use, name, at: initial && !changed ? initial.room.at : valid ? wrap(Number(at)) : null })
+    const data = new FormData(e.currentTarget)
+    const name = String(data.get('name') ?? '').trim()
+    const office = Object.fromEntries(
+      questions.map(([id]) => [id, String(data.get(id) ?? '')]).filter(([, v]) => v),
+    )
+    submit({
+      use,
+      name,
+      office: Object.keys(office).length ? office : undefined,
+      at: initial && !changed ? initial.room.at : valid ? wrap(Number(at)) : null,
+    })
   }
   return (
     <form className="editor vs-form" onSubmit={save}>
@@ -118,6 +128,23 @@ export function PlacementForm({
           'क्षेत्र चुनने पर उसकी मध्य डिग्री भरी जाती है। हाथ से भरी डिग्री नक्शे का उत्तर बदलने पर भी स्थिर रहेगी।',
         )}
       </p>
+      {questions.length > 0 && (
+        <div className="split">
+          {questions.map(([id, rule]) => (
+            <label key={id}>
+              {t(...rule.label)}
+              <select name={id} defaultValue={initial?.room.office?.[id] ?? ''}>
+                <option value="">{t('Not checked', 'जाँच बाकी')}</option>
+                {Object.entries(rule.options).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {t(...v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
       <button className="primary">
         <Check />
         {initial ? t('Apply changes', 'बदलाव लागू करें') : t('Add room', 'कमरा जोड़ें')}

@@ -87,3 +87,94 @@ export const conditionalGates: Record<string, string> = {
   'W4 W5 W6': 'W6 · 20%',
 }
 export const slopes = ['SW → NE', 'W → E', 'S → N', 'E → W', 'N → S', 'NW → SE']
+
+// The facing of a person is measured independently of a room's location.
+const compass = {
+  N: ['North', 'उत्तर'],
+  E: ['East', 'पूर्व'],
+  S: ['South', 'दक्षिण'],
+  W: ['West', 'पश्चिम'],
+} satisfies Record<string, TextPair>
+const yesNo = { yes: ['Yes', 'हाँ'], no: ['No', 'नहीं'] } satisfies Record<string, TextPair>
+const longAxis = { ns: ['North–south', 'उत्तर–दक्षिण'], ew: ['East–west', 'पूर्व–पश्चिम'] } satisfies Record<
+  string,
+  TextPair
+>
+type OfficeRule = {
+  uses: IndustrialUse[]
+  label: TextPair
+  options: Record<string, TextPair>
+  preferred: string[]
+  recommendation: TextPair
+}
+const officeRules: Record<string, OfficeRule> = {
+  accountsFacing: {
+    uses: ['accounts'],
+    label: ['Accountant faces', 'लेखाकार का मुख'],
+    options: compass,
+    preferred: ['N', 'E', 'W'],
+    recommendation: [
+      'Compare the desk with north, east or west facing.',
+      'मेज़ की दिशा उत्तर, पूर्व या पश्चिम से मिलाएँ।',
+    ],
+  },
+  tableWall: {
+    uses: ['accounts'],
+    label: ['Table touches wall', 'मेज़ दीवार से सटी है'],
+    options: yesNo,
+    preferred: ['no'],
+    recommendation: ['Check for a gap between the desk and the wall.', 'मेज़ और दीवार के बीच जगह जाँचें।'],
+  },
+  staffFacing: {
+    uses: ['staff'],
+    label: ['Employees face', 'कर्मचारियों का मुख'],
+    options: compass,
+    preferred: ['N'],
+    recommendation: [
+      'Compare the seating with a north-facing arrangement.',
+      'बैठने की व्यवस्था की तुलना उत्तरमुखी व्यवस्था से करें।',
+    ],
+  },
+  speakerFacing: {
+    uses: ['conference'],
+    label: ['Speaker faces', 'वक्ता का मुख'],
+    options: compass,
+    preferred: ['N'],
+    recommendation: ['Check the speaker’s position relative to north.', 'उत्तर की ओर वक्ता का स्थान जाँचें।'],
+  },
+  longAxis: {
+    uses: ['conference'],
+    label: ['Longer room axis', 'कमरे का लंबा अक्ष'],
+    options: longAxis,
+    preferred: ['ns'],
+    recommendation: [
+      'The lesson favours a longer north–south axis.',
+      'पाठ में उत्तर–दक्षिण अक्ष लंबा होना अनुकूल है।',
+    ],
+  },
+  circular: {
+    uses: ['director'],
+    label: ['Circular office', 'गोल कार्यालय'],
+    options: yesNo,
+    preferred: ['no'],
+    recommendation: [
+      'The office lesson advises against a circular layout.',
+      'पाठ में गोल कार्यालय से बचने को कहा है।',
+    ],
+  },
+}
+export const officeChecks = (use: string) =>
+  Object.entries(officeRules).filter(([, rule]) => isIndustrial(use) && rule.uses.includes(use))
+export type OfficeAnswers = Record<string, string>
+export function validOffice(use: string, answers: OfficeAnswers) {
+  return (
+    !!answers &&
+    typeof answers === 'object' &&
+    !Array.isArray(answers) &&
+    Object.entries(answers).every(
+      ([key, v]) =>
+        typeof v === 'string' &&
+        officeChecks(use).some(([id, rule]) => id === key && Object.hasOwn(rule.options, v)),
+    )
+  )
+}

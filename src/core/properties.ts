@@ -1,3 +1,4 @@
+import { validOffice } from '../data/industry'
 import { validSite } from './site'
 import { activities } from '../data/vastu'
 import { aaya, type Point, type Property } from './vastu'
@@ -24,6 +25,7 @@ function validate(p: SavedProperty) {
     !p.rooms.every(
       (r, i) =>
         Object.hasOwn(activities, r.use) &&
+        (r.office === undefined || validOffice(r.use, r.office)) &&
         (!i || r.use !== 'entrance') &&
         typeof r.name === 'string' &&
         (r.at === null || (typeof r.at === 'number' ? within(r.at, 360) : point(r.at))),
