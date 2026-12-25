@@ -7,7 +7,13 @@ export const arc = 360 / 32
 export type Verdict = keyof typeof verdicts
 export type Point = { x: number; y: number }
 export type Location = number | Point | null
-export type Placement = { use: Activity; name: string; at: Location; office?: OfficeAnswers }
+export type Placement = {
+  use: Activity
+  name: string
+  at: Location
+  outline?: Point[]
+  office?: OfficeAnswers
+}
 export type Dimensions = { length: number; width: number } // whole inches
 export type Property = {
   site?: Site
@@ -36,16 +42,23 @@ export function newProperty(name: string, client: string): Property {
 }
 
 export function exampleHome(): Property {
+  // Exact walls of the built-in drawing, in its 300 × 250 viewBox.
+  const rect = (x: number, y: number, w: number, h: number) => [
+    { x: x / 300, y: y / 250 },
+    { x: (x + w) / 300, y: y / 250 },
+    { x: (x + w) / 300, y: (y + h) / 250 },
+    { x: x / 300, y: (y + h) / 250 },
+  ]
   return {
     ...newProperty('', 'Ananya Sharma'),
     plan: 'illustration',
     aspect: 1.2,
     rooms: [
       { use: 'entrance', name: '', at: { x: 1, y: 0.31 } },
-      { use: 'kitchen', name: '', at: { x: 0.82, y: 0.83 } },
-      { use: 'bedroom', name: '', at: { x: 0.2, y: 0.8 } },
-      { use: 'study', name: '', at: { x: 0.18, y: 0.27 } },
-      { use: 'toilet', name: '', at: { x: 0.45, y: 0.14 } },
+      { use: 'kitchen', outline: rect(185, 140, 113, 108), name: '', at: { x: 0.82, y: 0.83 } },
+      { use: 'bedroom', outline: rect(2, 125, 118, 123), name: '', at: { x: 0.2, y: 0.8 } },
+      { use: 'study', outline: rect(2, 2, 98, 123), name: '', at: { x: 0.18, y: 0.27 } },
+      { use: 'toilet', outline: rect(100, 2, 70, 66), name: '', at: { x: 0.45, y: 0.14 } },
     ],
     size: { length: 40 * 12, width: 32 * 12 },
   }

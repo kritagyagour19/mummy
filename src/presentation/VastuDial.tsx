@@ -1,6 +1,8 @@
+import { useId } from 'react'
+import { elementColors, roomColors, type OverlayMode } from './VastuOverlay'
 import type { MouseEvent } from 'react'
 import { wrap } from '../core/angles'
-import { arc, type Inspection, type Point, type Property } from '../core/vastu'
+import { arc, checkBearing, type Inspection, type Point, type Property } from '../core/vastu'
 import { elements, entries, zones, activities } from '../data/vastu'
 import type { Lang } from '../data/terms'
 
@@ -103,6 +105,7 @@ function SamplePlan({ box }: { box: ReturnType<typeof frame> }) {
 export type DialMode = 'place' | 'center' | 'north'
 type DialProps = {
   property: Property
+  overlay: OverlayMode
   checks: Inspection[]
   active: number
   image?: string
@@ -115,6 +118,7 @@ type DialProps = {
 
 export function VastuDial({
   property,
+  overlay,
   checks,
   active,
   image,
@@ -124,10 +128,12 @@ export function VastuDial({
   setPosition,
   notify,
 }: DialProps) {
+  const clip = useId()
   const { north, plan } = property
   const box = frame(property)
   const { result, bearing, room } = checks[active]
   const door = room.use === 'entrance'
+  const showEntries = door && overlay === 'zones'
   const mapped = plan === 'illustration' || !!image
   const focus = bearing === null ? null : polar(bearing + north, 221)
   function place(e: MouseEvent<SVGSVGElement>) {
@@ -233,6 +239,57 @@ export function VastuDial({
       ) : (
         plan === 'illustration' && <SamplePlan box={box} />
       )}
+      {mapped && overlay === 'rooms' && (
+        <g pointerEvents="none" className="plan-fills">
+          {checks.map((c, i) => {
+            if (!c.room.outline) return null
+            const color = roomColors[c.result?.verdict ?? 'unknown']
+            return (
+              <polygon
+                key={i}
+                points={c.room.outline
+                  .map((p) => box.x + p.x * box.width + ',' + (box.y + p.y * box.height))
+                  .join(' ')}
+                fill={color}
+                fillOpacity={i === active ? 0.38 : 0.25}
+                stroke={color}
+                strokeWidth={i === active ? 2 : 0.9}
+              />
+            )
+          })}
+        </g>
+      )}
+      {mapped &&
+        (overlay === 'elements' ||
+          (overlay === 'zones' && !checks[active].incompatible && !(door && property.site?.industrial))) && (
+          <>
+            <defs>
+              <clipPath id={clip}>
+                <rect {...box} />
+              </clipPath>
+            </defs>
+            <g clipPath={'url(#' + clip + ')'} className="plan-sectors" pointerEvents="none">
+              {(showEntries ? entries : zones).map((item, i) => {
+                const start = showEntries ? 45 + i * arc : i * arc * 2 - arc
+                const span = showEntries ? arc : arc * 2
+                const color =
+                  overlay === 'elements'
+                    ? elementColors[zones[i].element]
+                    : roomColors[checkBearing(room.use, start + span / 2).verdict]
+                return (
+                  <path
+                    key={item.code}
+                    d={wedge(start + north, span, 0.01, 210)}
+                    fill={color}
+                    fillOpacity=".29"
+                    stroke={color}
+                    strokeWidth=".65"
+                  />
+                )
+              })}
+            </g>
+          </>
+        )}
       {mapped &&
         zones.map((zone, i) => {
           const dest = polar(north + i * arc * 2 - arc, 221)

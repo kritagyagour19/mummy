@@ -1,3 +1,4 @@
+import { contains } from './plan'
 import { validOffice } from '../data/industry'
 import { validSite } from './site'
 import { activities } from '../data/vastu'
@@ -25,6 +26,16 @@ function validate(p: SavedProperty) {
     !p.rooms.every(
       (r, i) =>
         Object.hasOwn(activities, r.use) &&
+        (r.outline === undefined ||
+          (p.plan !== 'blank' &&
+            r.use !== 'entrance' &&
+            Array.isArray(r.outline) &&
+            r.outline.length >= 4 &&
+            r.outline.length <= 160 &&
+            r.outline.every(point) &&
+            r.at !== null &&
+            typeof r.at !== 'number' &&
+            contains(r.outline, r.at))) &&
         (r.office === undefined || validOffice(r.use, r.office)) &&
         (!i || r.use !== 'entrance') &&
         typeof r.name === 'string' &&

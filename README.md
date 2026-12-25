@@ -31,11 +31,11 @@ The build goes into `dist/`. Serve it over local HTTP or HTTPS. Opening the HTML
 
 ## Vastu
 
-Choose **Vastu** to open the sample apartment. Start with **Upload plan** for a JPG, PNG or WebP floor plan, or **New property** for manual compass readings. Set the centre and north, mark the entrance and rooms, and compare the findings with the reference. The [Vastu guide](docs/VASTU.md) covers the sixteen zones, 32 entrance sectors, Aaya and Vyaya, and ambiguous rules.
+Choose **Vastu** to open the sample apartment. Start with **Upload plan** for a JPG, PNG or WebP floor plan, or **New property** for manual compass readings. Set the centre and north, mark the entrance and rooms, review locally detected room outlines and labels, and compare placement or element colours on the plan. The [Vastu guide](docs/VASTU.md) covers the sixteen zones, 32 entrance sectors, Aaya and Vyaya, and ambiguous rules.
 
 Use **45 Devtas** for the north-up mandala, **Plot** for outlines and corner changes, and **Industrial** to switch the same compass to factory uses. **Recommendations** brings the findings together for the current property.
 
-**Properties** opens a separate, opt-in local property book. No birth details are required. Plan images stay in memory. Reattach the original image after reopening a property to see the overlay.
+**Properties** opens a separate, opt-in local property book. No birth details are required. Plan images stay in memory. Reattach the original image after reopening a property to see the overlay. Automatic analysis uses local room-boundary detection and embedded English/Hindi OCR. Confirm suggestions before adding them. Floor-plan OCR and room boundaries vary by scan quality, wall contrast and connected door openings.
 
 ## Personalized predictions
 
