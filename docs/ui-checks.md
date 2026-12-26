@@ -125,3 +125,78 @@ All items below live outside Antigravity's assigned files (`src/presentation/pri
 - **Steps to reproduce:** Open `Astrology` → `Calculations` → `Navatara Chakra` at `320 × 568 px`.
 - **Observed behaviour:** Columns `1–9`, `10–18`, and `19–27` narrow to `70px`, `70px`, and `67px` (`4px` gap), forcing long Nakshatra names (`Purva Bhadrapada`, `पूर्वाभाद्रपद`) to wrap awkwardly across two lines inside `42px` rows.
 - **Recommended improvement:** Adjust `Tara` column width slightly, allow `overflow-x: auto` on narrowest `<360px` viewports, or stack star groups cleanly below `360px`.
+
+---
+
+## 6. Vastu Phase 2 Verification (`antigravity/ui-support` merged with `origin/main` `d7aa11a`)
+
+Tested all five Vastu tabs (`Layout`, `45 Devtas`, `Plot`, `Industrial`, `Recommendations`) in English and Hindi using fictional property data only (`Garden apartment` sample, `Deccan Forge Unit` / `Vikramaditya Rao`, `Emerald Workshop`).
+
+### 6.1 Responsive Layout & Touch Targets (`360`, `390`, `768`, `1440` px, EN & HI)
+
+Populated all tabs (`BR = Pillar` + `N4 = Toilet`, `Plot = Rectangle · longer N–S`, `NE = Extension`, `SW = Cut`, `Industrial` ON + `Slope = SW → NE` + `Gate = S3 + S4`, `Accounts office` + `Raw materials` + `60 ft × 40 ft` dimensions) plus `Expand compass`, `Vastu reference`, and `Properties` modals:
+
+| Viewport | Horizontal Overflow (EN & HI) | Layout & Measured Touch-Target Summary |
+| --- | --- | --- |
+| `360 × 800` | `0px` (`scrollWidth = 360px`) | All 5 tabs, `<select>` inputs (`312×44px`), `PlotPreview`, `Cuts and extensions` 2×2 grid, and modals (`Expand compass` `338.4×604.8`, `Vastu reference` `338.4×629.8`, `Properties` `338.4×163.5`) fit without clipping. `.site-tabs` wraps cleanly 3+2 (`109.3×36.3` / `166.5×36.3`). `.site-board` `1×1` cells measure `32.9×32.9px`; `.site-gate` buttons measure `36.4×40px`. |
+| `390 × 844` | `0px` (`scrollWidth = 390px`) | `.site-tabs` wraps 3+2 (`116×37.2` / `176.5×37.2`); `.site-board` `1×1` cells measure `35.1×35.1px`; `.site-gate` buttons measure `38.9×40px`. Under English `Recommendations`, `Base shape · Rectangle · longer N–S` pushes the `Review` pill onto line 2 (fits inline in Hindi). |
+| `768 × 1024` | `0px` (`scrollWidth = 768px`) | `.site-tabs` sits on a single row (`45.2px` tall; `Plot` width `42.1px` EN / `46.3px` HI). `.site-board` `1×1` cells reach `46.2×46.2px`; `.site-gate` buttons stay `80.4×40px`; `.actions button` height is `43px`. |
+| `1440 × 900` | `0px` (`mainW = 1216px`) | Dual-column workspaces render cleanly across all 5 tabs with crisp readability and synced pin/row selection. |
+
+### 6.2 Interactive Functional Flows
+
+| Flow | Result | Observed Behaviour |
+| --- | --- | --- |
+| **`Layout` sample (`Garden apartment`)** | Pass | Verified 5 placements (`Main entrance E3 · 72.429°`, `Kitchen SE · 130.675°`, `Bedroom SW · 230.194°`, `Study WNW · 300.92°`, `Toilet N · 350.538°`), row/SVG pin sync, `Expand compass` zoom (`100%` → `200%` → `300%` → `Fit`), `Vastu reference` (11 residential uses; 16 zones / 32 entrance sectors), `Set centre`, `Set north`, `Align plan` (`15°` test), and `Aaya and Vyaya` (`40′ 6″ × 30′ 0″ = 1,215 sq ft`, `Aaya 7`, `Vyaya 5`; `60′ 0″ × 40′ 0″ = 2,400 sq ft`, `0 / 0`, `Direction number 8 (NE)`). |
+| **`45 Devtas` (`81-pada mandala`)** | Pass | Verified `0 / 45` → `1 / 45` (`BR = Pillar`) and multi-observation recording (`BR = Pillar` + `Pit` with `.site-observations` removal pills `Pillar ×`, `Pit ×`, disabled `Free space`, and `"Brahma · Centre pit"` / `"ब्रह्मा · केंद्र में गड्ढा"`). Verified symmetric `Cut` / `Extension` mutual exclusion on `E1 · Shikhi`, and keyboard cell sync (`Enter` on `E1`, `Space` on `N4`) with `Devta field` `<select>`. |
+| **`Plot` (`Shape`, `Corners`, `westCut`)** | Pass | Verified `Gaumukhi` (`Not listed` when `NE` unchecked), `Rectangle · longer N–S` + `NE = Extension` (`Preferred` in Residential → switches to `Review` in Industrial), `SW = Cut` (`Review`), `PlotPreview` west notch & dashed base outline on checking `"Cut along the west side"` (`West side · Cut` / `पश्चिम दिशा · कटाव`). |
+| **`Industrial` (`Gates`, `Slope`, `Rooms`)** | Pass | Verified `Slope` (`SW → NE` `Preferred`, `E → W` `Review`), `E3 + E4` (`Excellent` when midpoint in `E3`/`E4`, `Review` midpoint-outside warning when in `S4`), `S3 + S4` (`"Verify the proportion in the lesson before rating this gate. 75%"`), corner gate `N8 + E1` (`"Check the corner..."` when midpoint inside), 13 industrial uses + `"not listed"` warning on existing residential rooms, `Accounts office` + `NE Cut` joint note, and `Office checks` (`Accountant faces`, `Table touches wall`, `Circular office`, `Speaker faces`, `Longer room axis`). |
+| **Plan upload, Save, Reopen & EN↔HI switch** | Pass | Uploaded `200×100` wide PNG (`Emerald Workshop`), verified overlay + `"Check the centre and north before marking rooms."`, saved, loaded sample, reopened `Emerald Workshop` (`"Saved bearings shown. Reattach the original plan to see the room points."`), triggered `"The proportions changed. Choose the original image or untick the option to use a different plan."` with `100×200` tall PNG, unticked to replace plan, detached via `"Remove plan and keep bearings"`, switched EN ↔ HI across all 5 views, and deleted test properties cleanly. |
+| **Keyboard navigation** | Partial | `.site-board` visits all `45` cells via `Tab` and activates with `Enter`/`Space`; `.site-gate` visits all `32` sector buttons; modals trap `Tab` focus; `Expand compass` exposes scrollable region in `Tab` order. See Bug #11 (`Escape` focus restore) and Bug #12 (compass SVG pins). |
+
+### 6.3 Vastu A4 Printing & Grayscale Readability (`src/presentation/print.css`)
+
+Exported and visually inspected A4 PDFs (`Page.printToPDF` with `preferCSSPageSize: true`) on both the 5-room Residential sample (`Garden apartment`) and a 10-room + 14-field + plot-sketch Industrial consultation (`Deccan Forge Industrial Plot`) in English, Hindi, and simulated grayscale (`filter: grayscale(1)`):
+
+- **Baseline issue caught & resolved:** Without `print.css` Vastu overrides, pastel status pills (`vs-match`, `vs-review`, `vs-mixed`, `vs-empty`) washed out into nearly identical pale gray badges in B&W grayscale, secondary bearing/attribute text appeared faint, and long multi-page `Recommendations` `.site-summary` panels rendered sliced open rounded borders across page breaks. Initial increased padding also spilled 2 lines of `Garden apartment`'s `Aaya and Vyaya` note onto Page 2.
+- **After `src/presentation/print.css` Vastu updates:**
+  - `Garden apartment` (`Sample`) fits on **1 single A4 page** including Compass, 5 Placements, Placement details, `Aaya and Vyaya`, and footer.
+  - Long `Deccan Forge Industrial Plot` report spans **5 A4 pages** cleanly in EN, HI, and simulated B&W grayscale with `box-decoration-break: clone` closing `.site-summary` cleanly on every page, `break-after: avoid` protecting headings (`Placement details`, `Aaya and Vyaya`, `Recommendations`, `Consultation notes`), and `break-inside: avoid` keeping every finding, recommendation row, and `PlotPreview` schematic unbroken.
+  - High-contrast darkened inks and distinct status pill borders (`1px solid` for `Preferred`, `1.5px solid` for `Review`, `1.25px dashed` for `Mixed notes`, `1px dotted` for `Not listed`) remain unmistakable in monochrome even with background graphics disabled.
+
+### 6.4 Vastu Phase 2 Bugs & Improvements (Outside Assigned Files)
+
+#### Bug 11 — Modal focus is not restored after `Escape` on `Vastu reference` and `New property`
+- **Location:** `src/presentation/Modal.tsx` / `src/presentation/Vastu.tsx`
+- **Steps to reproduce:** Focus the `Vastu reference` or `New property` trigger button, press `Enter`/`Space` to open the dialog, then press `Escape` to close it.
+- **Expected behaviour:** Keyboard focus should return to the trigger button that opened the dialog (`document.activeElement` preserved).
+- **Actual behaviour:** The modal closes, but `document.activeElement` falls back to `<body>` (`0` focused controls / `null` restored trigger focus). (`Properties` restored focus cleanly.)
+
+#### Bug 12 — `Vastu compass` SVG placement pins are not keyboard-focusable
+- **Location:** `src/presentation/VastuDial.tsx`
+- **Steps to reproduce:** Open `Vastu` → `Layout` and press `Tab` through the `Vastu compass` card.
+- **Expected behaviour:** Either clickable SVG pins (`1`, `2`, ...) expose `tabIndex={0}` / `role="button"` + `Enter`/`Space`, or keyboard users rely solely on the adjacent `Placements` buttons (note: `.vs-pin` visually advertises clickability via `cursor: pointer`).
+- **Actual behaviour:** SVG pins cannot receive keyboard focus.
+
+#### Bug 13 — Undersized Vastu touch targets (`< 44 × 44 px`) on mobile and tablet
+- **Location:** `src/presentation/site.css`, `src/presentation/vastu.css`, `src/presentation/app.css`
+- **Observed measurements (`360×800` / `390×844` / `768×1024`):**
+  - `45 Devtas` `1×1` mandala cells (`.site-board button`): `32.9 × 32.9 px` at `360px`, `35.1 × 35.1 px` at `390px` (also narrow axis on `1×2` / `2×1` outer sectors).
+  - `Industrial` gate selector (`.site-gate button`): `36.4 × 40 px` at `360px`, `38.9 × 40 px` at `390px`, `80.4 × 40 px` at `768px`.
+  - `.vs-heading .icon-btn` (`Expand compass`) & modal close `×`: `35 × 35 px`.
+  - Property edit pencil button: `30 × 30 px` at `360px`.
+  - `.vs-more .text-btn` (`Vastu reference`): `h = 34 px` across `360`, `390`, `768`.
+  - `.site-tabs button`: `h = 36.3 px` at `360px`, `h = 37.2 px` at `390px`; `Plot` tab button width `42.1 px` at `768px` EN.
+  - `.actions button` (`Save`, `Print`, `New property`): `h = 40 px` at `360`/`390px`, `43 px` at `768px`; header `Language` `<select>`: `h = 36 px`.
+- **Expected behaviour:** Enforce `>= 44 × 44 px` touch hit areas (for example, wrapping `.site-gate` to 4 columns on `< 480 px` and giving mobile `.site-tabs` / `.text-btn` / `.icon-btn` `min-height: 44px`).
+
+#### Bug 14 — `Base shape · Rectangle · longer N–S` pushes `Review` badge to a second line at `360px` & `390px`
+- **Location:** `src/data/site.ts`, `src/presentation/site.css`
+- **Steps to reproduce:** Set `Plot` `Base shape` = `Rectangle · longer N–S` with `Industrial` ON, switch language to `English`, open `Recommendations` at `360×800` or `390×844`.
+- **Expected behaviour:** Keep the `Review` badge aligned on the heading's right edge like sibling cards.
+- **Actual behaviour:** Because `.site-row .vs-reading-title` allows `flex-wrap: wrap`, the long English title forces the `72.4 × 27.4 px` `Review` pill down to the left edge on row 2 (`x=24` at `360px`, `x=29` at `390px`).
+
+#### Bug 15 — Stylesheet load order requires high-specificity Vastu print selectors
+- **Location:** [src/main.tsx#L6-L10](src/main.tsx#L6-L10), `src/presentation/vastu.css`, `src/presentation/site.css`
+- **Observed behaviour:** `src/main.tsx` imports `print.css` before `predictions.css` and `vastu.css`, and `VastuStudy.tsx` imports `site.css` afterward. Equal-specificity `@media print` rules in `print.css` lose the cascade to `vastu.css` and `site.css`.
+- **Workaround & recommendation:** All Vastu print and grayscale overrides in `src/presentation/print.css` are scoped with `main .vastu ...` so they take precedence over `vastu.css` and `site.css`. Recommend moving `print.css` last in `src/main.tsx` and consolidating print rules cleanly.
