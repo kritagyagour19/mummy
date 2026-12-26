@@ -1,15 +1,29 @@
+import { fields as cells, gridFor, fieldAt, percent, type Coverage } from '../core/coverage'
+import { SamplePlan } from './VastuDial'
+import { FieldOverlay, pointsFor } from './FieldOverlay'
+import { centreNotes, gridDescription } from './RoomCoverage'
 import { PlotPreview } from './PlotPreview'
 import { useState, type ReactNode } from 'react'
 import { officeAdvice, fieldValues, siteAdvice, gateAdvice, type Site, type Advice } from '../core/site'
-import { alternatives, type Inspection } from '../core/vastu'
-import { changes, corners, devtas, mandala, observations, shapes, type Observation } from '../data/site'
+import { alternatives, type Property, type Inspection } from '../core/vastu'
+import { changes, corners, observations, shapes, type Observation } from '../data/site'
 import { gateRatings, conditionalGates, isIndustrial, slopes } from '../data/industry'
 import { entries } from '../data/vastu'
 import type { Lang } from '../data/terms'
 import { Status, explanation, readingName } from './VastuReport'
 import './site.css'
 
-type Props = { site: Site; lang: Lang; checks: Inspection[]; change: (site: Site) => void }
+type Props = {
+  plan: Property
+  image?: string
+  areas: (Coverage | undefined)[]
+  field: string
+  chooseField: (id: string) => void
+  site: Site
+  lang: Lang
+  checks: Inspection[]
+  change: (site: Site) => void
+}
 
 function Row({ item, lang }: { item: Advice; lang: Lang }) {
   return (
@@ -24,20 +38,35 @@ function Row({ item, lang }: { item: Advice; lang: Lang }) {
   )
 }
 
-const cells = devtas.map((d) => {
-  const positions = mandala
-    .flatMap((row, y) => row.map((code, x) => ({ code, x, y })))
-    .filter((p) => p.code === d.id)
-  const first = positions[0],
-    last = positions[positions.length - 1]
-  return { ...d, area: [first.y + 1, first.x + 1, last.y + 2, last.x + 2].join(' / ') }
-})
-
-function Fields({ site, lang, checks, change, items }: Props & { items: Advice[] }) {
+function Fields({
+  plan,
+  image,
+  areas,
+  field: id,
+  chooseField: select,
+  site,
+  lang,
+  checks,
+  change,
+  items,
+}: Props & { items: Advice[] }) {
   const { t } = lang
-  const [id, select] = useState('BR')
+  const [onPlan, show] = useState(false)
+  const box = { x: 0, y: 0, width: 1000, height: 1000 / plan.aspect }
+  const hasPlan = plan.plan === 'illustration' || !!plan.layout || !!image || areas.some(Boolean)
+  const grid = gridFor(plan)
+  const hits = checks.flatMap((c, i) => {
+    const share = areas[i]?.fields.find((f) => f.code === id)
+    if (share) return [readingName(c, lang) + ' · ' + percent(share)]
+    const at = c.room.at
+    return !areas[i] && at && typeof at !== 'number' && fieldAt(at, grid) === id
+      ? [readingName(c, lang) + ' · ' + t('Point', 'बिंदु')]
+      : []
+  })
   const field = cells.find((d) => d.id === id)!
-  const results = items.filter((i) => i.key === id || i.key.startsWith(id + '-'))
+  const results = items.filter(
+    (i) => i.key === id || i.key.startsWith(id + '-') || (id === 'BR' && i.key.startsWith('br-')),
+  )
   const values = fieldValues(site.fields?.[id])
   const points = checks.filter((c) => c.result && field.sectors.includes(c.result.entry.code))
   function record(next: Observation[]) {
@@ -54,28 +83,73 @@ function Fields({ site, lang, checks, change, items }: Props & { items: Advice[]
           <h2>{t('81-pada mandala', '81 पद मंडल')}</h2>
           <span>{Object.keys(site.fields ?? {}).length} / 45</span>
         </div>
-        <div className="site-mandala">
-          <div>↑ {t('North', 'उत्तर')}</div>
-          <div className="site-board">
-            {cells.map((d) => (
-              <button
-                key={d.id}
-                style={{ gridArea: d.area }}
-                data-inner={d.sectors.length !== 1}
-                data-recorded={!!site.fields?.[d.id]}
-                aria-pressed={d.id === id}
-                title={t(...d.name)}
-                aria-label={
-                  d.id + ' · ' + t(...d.name) + (site.fields?.[d.id] ? ' · ' + t('Recorded', 'दर्ज') : '')
-                }
-                onClick={() => select(d.id)}
-              >
-                {d.id === 'BR' ? t(...d.name) : d.id}
-              </button>
-            ))}
+        {hasPlan && (
+          <div className="jy-board-switch">
+            <button aria-pressed={!onPlan} onClick={() => show(false)}>
+              {t('Mandala', 'मंडल')}
+            </button>
+            <button aria-pressed={onPlan} onClick={() => show(true)}>
+              {t('On floor plan', 'नक्शे पर')}
+            </button>
           </div>
-          <p>{t('Select a field. A dot marks a recorded observation.', 'पद चुनें। बिंदु दर्ज अवलोकन दिखाता है।')}</p>
-        </div>
+        )}
+        {onPlan && hasPlan ? (
+          <div className="jy-board">
+            <svg
+              viewBox={'0 0 ' + box.width + ' ' + box.height}
+              aria-label={t('Devta fields on the floor plan', 'नक्शे पर देवता पद')}
+            >
+              {image ? (
+                <image href={image} {...box} preserveAspectRatio="none" />
+              ) : plan.plan === 'illustration' ? (
+                <SamplePlan box={box} />
+              ) : (
+                <rect {...box} fill="#fffefa" />
+              )}
+              {plan.rooms.map(
+                (r, i) =>
+                  r.outline && (
+                    <polygon
+                      key={i}
+                      points={pointsFor(r.outline, box)}
+                      fill="none"
+                      stroke="#4a3850"
+                      strokeWidth={Math.min(box.width, box.height) * 0.004}
+                    />
+                  ),
+              )}
+              <FieldOverlay plan={plan} box={box} lang={lang} active={id} choose={select} />
+            </svg>
+            <p>
+              {gridDescription(plan, lang)} · {t('North', 'उत्तर')} {Number(plan.north.toFixed(2))}°
+            </p>
+          </div>
+        ) : (
+          <div className="site-mandala">
+            <div>↑ {t('North', 'उत्तर')}</div>
+            <div className="site-board">
+              {cells.map((d) => (
+                <button
+                  key={d.id}
+                  style={{ gridArea: d.area }}
+                  data-inner={d.sectors.length !== 1}
+                  data-recorded={!!site.fields?.[d.id]}
+                  aria-pressed={d.id === id}
+                  title={t(...d.name)}
+                  aria-label={
+                    d.id + ' · ' + t(...d.name) + (site.fields?.[d.id] ? ' · ' + t('Recorded', 'दर्ज') : '')
+                  }
+                  onClick={() => select(d.id)}
+                >
+                  {d.id === 'BR' ? t(...d.name) : d.id}
+                </button>
+              ))}
+            </div>
+            <p>
+              {t('Select a field. A dot marks a recorded observation.', 'पद चुनें। बिंदु दर्ज अवलोकन दिखाता है।')}
+            </p>
+          </div>
+        )}
       </section>
       <section className="panel">
         <div className="vs-heading">
@@ -93,9 +167,17 @@ function Fields({ site, lang, checks, change, items }: Props & { items: Advice[]
               ))}
             </select>
           </label>
+          {hasPlan && (
+            <p className="jy-hits">
+              <b>{t('Share of each room in this field', 'इस पद में हर कमरे का हिस्सा')}</b>
+              {hits.length
+                ? hits.map((hit, i) => <strong key={i}>{hit}</strong>)
+                : ' · ' + t('No room or point recorded', 'कमरा या बिंदु दर्ज नहीं है')}
+            </p>
+          )}
           {field.sectors.length > 0 && (
             <p>
-              {t('Related sectors', 'संबंधित पद')} · {field.sectors.join(' · ')}
+              {t('Related sectors · direction only', 'संबंधित पद · केवल दिशा')} · {field.sectors.join(' · ')}
               {points.map((c, i) => (
                 <strong key={i}>
                   {readingName(c, lang)} · {c.result!.entry.code}
@@ -381,7 +463,8 @@ export function VastuStudy({ children, ...props }: Props & { children: ReactNode
     t('Recommendations', 'सुझाव'),
   ]
   const items = siteAdvice(site, lang, checks[0].result?.code)
-  const all = [...items]
+  const central = centreNotes(props.plan, checks, props.areas, lang)
+  const all = [...items, ...central]
   for (const [i, c] of checks.entries()) {
     if (site.industrial) {
       for (const row of officeAdvice(c.room, lang, i + 1)) {
@@ -427,7 +510,7 @@ export function VastuStudy({ children, ...props }: Props & { children: ReactNode
       </div>
       <div className={tab === 0 ? '' : 'site-hidden'}>{children}</div>
       <div className="vs-screen">
-        {tab === 1 && <Fields {...props} items={items} />}
+        {tab === 1 && <Fields {...props} items={[...items, ...central]} />}
         {tab === 2 && <Plot {...props} items={items} />}
         {tab === 3 && <Industry {...props} items={items} />}
       </div>
@@ -435,7 +518,7 @@ export function VastuStudy({ children, ...props }: Props & { children: ReactNode
         className={
           'panel site-summary ' +
           (tab === 4 ? '' : 'site-hidden') +
-          (items.length || site.industrial || tab === 4 ? '' : ' vs-screen')
+          (items.length || central.length || site.industrial || tab === 4 ? '' : ' vs-screen')
         }
       >
         <div className="vs-heading">

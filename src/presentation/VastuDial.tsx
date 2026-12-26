@@ -1,3 +1,4 @@
+import { FieldOverlay, pointsFor } from './FieldOverlay'
 import { useId } from 'react'
 import { elementColors, roomColors, type OverlayMode } from './VastuOverlay'
 import type { MouseEvent } from 'react'
@@ -50,7 +51,7 @@ function frame({ center, aspect }: Property) {
   return { x: -center.x * width, y: -center.y * height, width, height }
 }
 
-function SamplePlan({ box }: { box: ReturnType<typeof frame> }) {
+export function SamplePlan({ box }: { box: ReturnType<typeof frame> }) {
   return (
     <svg {...box} viewBox="0 0 300 250" fill="none" stroke="#766657" strokeWidth="1.4" strokeLinejoin="round">
       <path d="M0 0H300V250H0Z" fill="#fffdf7" />
@@ -106,6 +107,8 @@ export type DialMode = 'place' | 'center' | 'north'
 type DialProps = {
   property: Property
   overlay: OverlayMode
+  field: string
+  chooseField: (id: string) => void
   checks: Inspection[]
   active: number
   image?: string
@@ -119,24 +122,30 @@ type DialProps = {
 export function VastuDial({
   property,
   overlay,
+  field,
+  chooseField,
   checks,
   active,
   image,
   mode,
-  lang: { t },
+  lang,
   select,
   setPosition,
   notify,
 }: DialProps) {
+  const { t } = lang
   const clip = useId()
   const { north, plan } = property
   const box = frame(property)
   const { result, bearing, room } = checks[active]
   const door = room.use === 'entrance'
   const showEntries = door && overlay === 'zones'
-  const mapped = plan === 'illustration' || !!image
+  const mapped =
+    plan === 'illustration' || !!image || !!property.layout || property.rooms.some((r) => r.outline)
+  const spatial = overlay === 'devtas' || overlay === 'brahma'
   const focus = bearing === null ? null : polar(bearing + north, 221)
   function place(e: MouseEvent<SVGSVGElement>) {
+    if (spatial && mode === 'place') return
     const svg = e.currentTarget
     const transform = svg.getScreenCTM()
     if (!transform) return
@@ -239,6 +248,22 @@ export function VastuDial({
       ) : (
         plan === 'illustration' && <SamplePlan box={box} />
       )}
+      {mapped && !image && plan !== 'illustration' && <rect {...box} fill="#fffefa" stroke="#aaa1ac" />}
+      {mapped && overlay !== 'rooms' && (overlay !== 'off' || (!image && plan !== 'illustration')) && (
+        <g pointerEvents="none" fill="none" stroke="#50475f" strokeWidth="1.2">
+          {property.rooms.map((r, i) => r.outline && <polygon key={i} points={pointsFor(r.outline, box)} />)}
+        </g>
+      )}
+      {mapped && spatial && (
+        <FieldOverlay
+          plan={property}
+          box={box}
+          lang={lang}
+          active={overlay === 'devtas' ? field : 'BR'}
+          choose={mode === 'place' && overlay === 'devtas' ? chooseField : undefined}
+          centreOnly={overlay === 'brahma'}
+        />
+      )}
       {mapped && overlay === 'rooms' && (
         <g pointerEvents="none" className="plan-fills">
           {checks.map((c, i) => {
@@ -291,6 +316,7 @@ export function VastuDial({
           </>
         )}
       {mapped &&
+        !spatial &&
         zones.map((zone, i) => {
           const dest = polar(north + i * arc * 2 - arc, 221)
           return (
@@ -304,13 +330,19 @@ export function VastuDial({
             />
           )
         })}
-      {focus && <line x2={focus.x} y2={focus.y} stroke="#653495" strokeWidth="2.8" strokeDasharray="6 4" />}
-      <circle r="9" fill="white" stroke="#6c4589" strokeWidth="2" />
-      <circle r="4.5" fill="#563477" />
+      {!spatial && (
+        <>
+          {focus && (
+            <line x2={focus.x} y2={focus.y} stroke="#653495" strokeWidth="2.8" strokeDasharray="6 4" />
+          )}
+          <circle r="9" fill="white" stroke="#6c4589" strokeWidth="2" />
+          <circle r="4.5" fill="#563477" />
+        </>
+      )}
       {checks
         .map((check, i) => {
           const at = check.room.at
-          if (at === null || check.bearing === null) return null
+          if (spatial || at === null || check.bearing === null) return null
           const pos =
             typeof at === 'number' || !mapped
               ? polar(check.bearing + north, 190)

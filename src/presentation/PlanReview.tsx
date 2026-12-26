@@ -14,7 +14,7 @@ type Props = {
   plan: Property
   suggestions: Candidate[]
   lang: Lang
-  apply: (rooms: Placement[], centre: Point) => void
+  apply: (rooms: Placement[], centre: Point, useDetectedBounds: boolean) => void
 }
 
 export function PlanReview({ scan, plan, suggestions, lang, apply }: Props) {
@@ -186,7 +186,10 @@ export function PlanReview({ scan, plan, suggestions, lang, apply }: Props) {
           <input type="checkbox" checked={adjust} onChange={(e) => setAdjust(e.target.checked)} />
           {t('Use the midpoint of detected room bounds', 'पहचाने गए कमरों की संयुक्त सीमा का मध्य लें')} (
           {(estimate.x * 100).toFixed(1)}%, {(estimate.y * 100).toFixed(1)}%).{' '}
-          {t('This recalculates all points on the image.', 'इससे नक्शे के सभी बिंदु फिर से जाँचे जाएँगे।')}
+          {t(
+            'This sets the building boundary and recalculates all points on the image.',
+            'इससे भवन की सीमा तय होगी और नक्शे के सभी बिंदु फिर से जाँचे जाएँगे।',
+          )}
         </label>
       )}
       {!count && !adjust && (
@@ -197,7 +200,7 @@ export function PlanReview({ scan, plan, suggestions, lang, apply }: Props) {
           )}
         </p>
       )}
-      <button className="primary" disabled={!count && !adjust} onClick={() => apply(next, center)}>
+      <button className="primary" disabled={!count && !adjust} onClick={() => apply(next, center, adjust)}>
         <Check />
         {!count && adjust
           ? t('Apply centre', 'केंद्र लागू करें')

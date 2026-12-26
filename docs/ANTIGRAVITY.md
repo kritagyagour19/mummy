@@ -37,7 +37,7 @@ Before testing, merge the latest `origin/main` into your support branch from a c
 - Test the selected period across topics, Current, all six natal references, All dates, calculations visibility and keyboard navigation. Combinations should stay fixed.
 - Check A4 output for each topic with calculations on and off. Keep the topic, date range where applicable, time zone and every transit interval readable. Allow long lists to span pages. Report styling conflicts outside your file.
 
-## Current assignment · Vastu
+## Previous assignment · Vastu
 
 Focus on the five Vastu views. Use the four files above. Leave earlier unrelated issues for a later pass.
 
@@ -45,6 +45,17 @@ Focus on the five Vastu views. Use the four files above. Leave earlier unrelated
 - At 360, 390, 768 and 1440 pixels, test keyboard access and touch. Record a Brahma pillar, a northeast extension and a southwest cut. Compare the home and industrial results. Try E3 + E4, then S3 + S4 with the correct gate midpoint. Verify the manual proportion warning.
 - Add an industrial room, save, reopen and switch languages. Check A4 page breaks and grayscale contrast for a long recommendation list. Keep any print fixes scoped to Vastu in print.css.
 - Record reproducible findings in the UI checks document. Use fictional properties only.
+
+## Current assignment · Vastu Phase 4
+
+Review the editor and reports on `antigravity/ui-support` in your separate checkout. Preserve existing work, fetch origin, merge `origin/main`, then run `npm ci`. Choose an unused development port. Use the [Vastu guide](VASTU.md) and fictional data only.
+
+1. Check English and Hindi at 360, 390, 768 and 1440 pixels with touch, mouse and keyboard. Try the sample, a blank property and a synthetic uploaded plan. Edit a detected room, draw a polygon, move a corner, split, merge, undo, cancel, apply, save and reopen.
+2. Switch between building and plot. Check the automatic centre, manual override and reset. Rotate north 90° and verify that the north fields move to the right. Compare the compass overlay, the 45 Devtas view and the room shares. On the untouched sample, the kitchen has 3.3% Brahmasthan overlap and the bedroom 5.7%. An outline covering the full unrotated rectangular canvas has 11.1% Brahma coverage. A bearing alone has no percentage.
+3. Review labels for boundary, centre, field, area and point reading. Add short English and Hindi entries to `docs/glossary.md` and suggestions to `docs/label-review.md`. Record browser, width, steps, expected outcome and actual behaviour in `docs/ui-checks.md`.
+4. Check A4 and grayscale output in both languages. Confirm that collapsed field lists print, room names wrap and text labels retain their meaning without colour. Limit any styling fixes to Vastu print rules in `src/presentation/print.css`. Report other issues in the review files.
+
+Keep the diff to those four files. Leave app components, dependencies, calculation rules and data to Codex. Never commit plans, client details, private notes, generated PDFs or screenshots.
 
 ## Submit
 

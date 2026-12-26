@@ -1,3 +1,4 @@
+import { boundary, inBounds, validLayout } from './coverage'
 import { contains } from './plan'
 import { validOffice } from '../data/industry'
 import { validSite } from './site'
@@ -27,11 +28,10 @@ function validate(p: SavedProperty) {
       (r, i) =>
         Object.hasOwn(activities, r.use) &&
         (r.outline === undefined ||
-          (p.plan !== 'blank' &&
-            r.use !== 'entrance' &&
+          (r.use !== 'entrance' &&
             Array.isArray(r.outline) &&
-            r.outline.length >= 4 &&
-            r.outline.length <= 160 &&
+            r.outline.length >= 3 &&
+            r.outline.length <= 320 &&
             r.outline.every(point) &&
             r.at !== null &&
             typeof r.at !== 'number' &&
@@ -43,6 +43,8 @@ function validate(p: SavedProperty) {
     )
   )
     throw new Error('Invalid property')
+  if (p.layout !== undefined && (!validLayout(p.layout) || !inBounds(boundary(p), p.center)))
+    throw new Error('Invalid plan boundary')
   if (p.site !== undefined && !validSite(p.site)) throw new Error('Invalid site')
   if (p.size !== undefined) aaya(p.size)
 }
@@ -70,6 +72,7 @@ export function saveProperty(p: Property, id?: string) {
     plan: p.plan,
     size: p.size,
     site: p.site,
+    layout: p.layout,
   }
   validate(record)
   localStorage.setItem(key, JSON.stringify([record, ...records.filter((x) => x.id !== record.id)]))

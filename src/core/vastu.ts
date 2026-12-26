@@ -1,3 +1,4 @@
+import type { PlanLayout } from './coverage'
 import { factoryMatch, isIndustrial, type OfficeAnswers } from '../data/industry'
 import { gateCheck, type Site } from './site'
 import { wrap } from './angles'
@@ -16,6 +17,7 @@ export type Placement = {
 }
 export type Dimensions = { length: number; width: number } // whole inches
 export type Property = {
+  layout?: PlanLayout
   site?: Site
   name: string
   client: string

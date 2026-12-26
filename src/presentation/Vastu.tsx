@@ -1,10 +1,13 @@
+import { RoomCoverage, gridDescription } from './RoomCoverage'
+import { boundary, boundsOf, coverage, fields, midpoint, validBounds, inBounds } from '../core/coverage'
+import './floor.css'
 import { PlanReview } from './PlanReview'
 import { ElementLegend, OverlayLegend, type OverlayMode } from './VastuOverlay'
 import { scanPlan, type Scan } from '../core/planScan'
 import { candidates, contains } from '../core/plan'
 import './plan.css'
 import { VastuStudy } from './VastuStudy'
-import { useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react'
 import {
   BookOpen,
   Check,
@@ -16,6 +19,8 @@ import {
   Maximize2,
   Navigation,
   Pencil,
+  PencilRuler,
+  Grid3X3,
   Plus,
   Printer,
   Save,
@@ -35,8 +40,20 @@ import { VastuDial, type DialMode } from './VastuDial'
 import { AlignForm, DimensionsForm, PlacementForm, PropertyForm, degrees } from './VastuForms'
 import { Finding, Measurements, readingName, Status, Reference } from './VastuReport'
 
+const FloorEditor = lazy(() => import('./FloorEditor').then((m) => ({ default: m.FloorEditor })))
 type Dialog =
-  'scan' | 'new' | 'edit' | 'save' | 'add' | 'room' | 'align' | 'expand' | 'plan' | 'measure' | 'reference'
+  | 'floor'
+  | 'scan'
+  | 'new'
+  | 'edit'
+  | 'save'
+  | 'add'
+  | 'room'
+  | 'align'
+  | 'expand'
+  | 'plan'
+  | 'measure'
+  | 'reference'
 type Props = { active: boolean; lang: Lang; suggestedClient: string; book: boolean; closeBook: () => void }
 
 export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props) {
@@ -71,6 +88,9 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
     },
     [image],
   )
+  const [field, chooseField] = useState('BR')
+  const compass = useRef<HTMLElement>(null)
+  const areas = useMemo(() => coverage(p), [p])
   if (!active) return null
   const example = !p.name
   const title = example ? t('Garden apartment', 'गार्डन अपार्टमेंट') : p.name
@@ -80,7 +100,9 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
   const outlines = p.rooms.some((r) => r.outline)
   const checks = inspect(p)
   const current = checks[selected]
-  const hasPlan = p.plan === 'illustration' || !!image
+  const hasPlan = p.plan === 'illustration' || !!image || !!p.layout || outlines
+  const spatial = overlay === 'devtas' || overlay === 'brahma'
+  const selectedField = fields.find((d) => d.id === field)!
   const warn = t(
     'Changes to this property have not been saved. Discard them?',
     'इस संपत्ति के बदलाव सहेजे नहीं गए हैं। इन्हें छोड़ दें?',
@@ -91,6 +113,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
     'संपत्ति सूची उपलब्ध नहीं है। ब्राउज़र स्टोरेज जाँचें।',
   )
   const labels = {
+    floor: t('Edit floor plan', 'नक्शा संपादित करें'),
     scan: t('Review detected rooms', 'पहचाने गए कमरे जाँचें'),
     new: t('New property', 'नई संपत्ति'),
     edit: t('Property details', 'संपत्ति का विवरण'),
@@ -118,6 +141,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
   function load(property: Property, key?: string, url?: string) {
     setStudyKey((n) => n + 1)
     setOverlay('rooms')
+    chooseField('BR')
     set(property)
     setId(key)
     setImage(url)
@@ -150,10 +174,31 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
     } else change({ name, client, note })
     close()
   }
+  function replaceOutline() {
+    return window.confirm(
+      t(
+        'Moving this marker outside its room will remove the outline and coverage. Continue?',
+        'कमरे से बाहर बिंदु रखने पर इसकी सीमा और क्षेत्रफल हटेंगे। जारी रखें?',
+      ),
+    )
+  }
+  function centreAllowed(center: Point) {
+    if (inBounds(boundary(p), center)) return true
+    notify(t('Choose a centre inside the active boundary.', 'चुनी हुई सीमा के अंदर केंद्र चुनें।'))
+    return false
+  }
   function place(at: Point | number) {
+    if (
+      mode === 'place' &&
+      current.room.outline &&
+      (typeof at === 'number' || !contains(current.room.outline, at)) &&
+      !replaceOutline()
+    )
+      return
     if (mode === 'north' && typeof at === 'number') change({ north: at })
-    else if (mode === 'center' && typeof at !== 'number') change({ center: at })
-    else
+    else if (mode === 'center' && typeof at !== 'number') {
+      if (centreAllowed(at)) change({ center: at })
+    } else
       change({
         rooms: p.rooms.map((r, i) =>
           i === selected
@@ -168,6 +213,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
       })
   }
   function editRoom(room: Placement) {
+    if (dialog === 'room' && current.room.outline && current.room.at !== room.at && !replaceOutline()) return
     if (dialog === 'add') {
       change({ rooms: [...p.rooms, room] })
       select(p.rooms.length)
@@ -234,6 +280,7 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
           change({
             plan: 'local',
             aspect,
+            layout: undefined,
             center: { x: 0.5, y: 0.5 },
             north: 0,
             rooms: checks.map(({ room, bearing }) => ({ ...room, outline: undefined, at: bearing })),
@@ -255,8 +302,10 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
   }
   function detach() {
     setImage(undefined)
+    setOverlay('rooms')
     change({
       plan: 'blank',
+      layout: undefined,
       aspect: 1,
       north: 0,
       center: { x: 0.5, y: 0.5 },
@@ -268,6 +317,8 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
     <VastuDial
       property={p}
       overlay={overlay}
+      field={field}
+      chooseField={chooseField}
       checks={checks}
       active={selected}
       image={image}
@@ -284,20 +335,62 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
       ? t('Tap the centre of the property on the plan.', 'नक्शे पर संपत्ति के केंद्र को टैप करें।')
       : mode === 'north'
         ? t('From the centre, tap towards north on the drawing.', 'केंद्र से नक्शे पर उत्तर की ओर टैप करें।')
-        : t('Tap to place ', 'टैप करके स्थान चुनें · ') + use + t(', or enter a bearing.', ' या डिग्री भरें।')
+        : overlay === 'devtas'
+          ? t(
+              'Tap a field to identify it. Switch to Room results to place markers.',
+              'देवता पद पहचानने के लिए चुनें। बिंदु लगाने के लिए कमरों के परिणाम चुनें।',
+            )
+          : overlay === 'brahma'
+            ? t('Gold marks the central nine padas.', 'सुनहरा भाग बीच के नौ पद दिखाता है।')
+            : t('Tap to place ', 'टैप करके स्थान चुनें · ') + use + t(', or enter a bearing.', ' या डिग्री भरें।')
   const overlayTools = hasPlan && (
     <>
       <div className="plan-switch vs-screen">
         <label>
           {t('Colour overlay', 'रंग परत')}
-          <select value={overlay} onChange={(e) => setOverlay(e.target.value as OverlayMode)}>
+          <select
+            value={overlay}
+            onChange={(e) => {
+              setOverlay(e.target.value as OverlayMode)
+              setMode('place')
+              notify('')
+            }}
+          >
             <option value="rooms">{t('Room results', 'कमरों के परिणाम')}</option>
             <option value="zones">{t('Compare zones', 'क्षेत्रों की तुलना')}</option>
             <option value="elements">{t('Five elements', 'पंचतत्व')}</option>
+            <option value="devtas">{t('45 Devta overlay', '45 देवता परत')}</option>
+            <option value="brahma">{t('Brahmasthan', 'ब्रह्मस्थान')}</option>
             <option value="off">{t('Off', 'बंद')}</option>
           </select>
         </label>
       </div>
+      {spatial && (
+        <div className="jy-spatial">
+          {overlay === 'devtas' ? (
+            <>
+              <select
+                className="vs-screen"
+                aria-label={t('Highlight Devta', 'देवता चुनें')}
+                value={field}
+                onChange={(e) => chooseField(e.target.value)}
+              >
+                {fields.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.id} · {t(...d.name)}
+                  </option>
+                ))}
+              </select>
+              <strong>
+                {t(...selectedField.name)} · {t(...selectedField.theme)}
+              </strong>
+            </>
+          ) : (
+            <strong>{t('Brahmasthan · 9 of 81 padas', 'ब्रह्मस्थान · 81 में से 9 पद')}</strong>
+          )}
+          <span>{gridDescription(p, lang)}</span>
+        </div>
+      )}
       {overlay === 'elements' ? (
         <ElementLegend lang={lang} />
       ) : overlay === 'zones' && current.incompatible ? (
@@ -405,13 +498,18 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
       </div>
       <VastuStudy
         key={studyKey}
+        plan={p}
+        image={image}
+        areas={areas}
+        field={field}
+        chooseField={chooseField}
         lang={lang}
         site={p.site ?? {}}
         checks={checks}
         change={(site) => change({ site })}
       >
         <div className="vs-workspace">
-          <section className="panel vs-compass">
+          <section ref={compass} className="panel vs-compass">
             <div className="vs-heading">
               <h2>{labels.expand}</h2>
               <div>
@@ -428,11 +526,31 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
                 </button>
               </div>
             </div>
+            <div className="jy-edit-launch vs-screen">
+              <button className="secondary" onClick={() => open('floor')}>
+                <PencilRuler />
+                {labels.floor}
+              </button>
+              {hasPlan && (
+                <button
+                  className="text-btn"
+                  aria-pressed={spatial}
+                  onClick={() => {
+                    setOverlay(spatial ? 'rooms' : 'devtas')
+                    setMode('place')
+                    notify('')
+                  }}
+                >
+                  <Grid3X3 size={16} />
+                  {spatial ? t('Room results', 'कमरों के परिणाम') : t('Devta overlay', 'देवता परत')}
+                </button>
+              )}
+            </div>
             {p.plan === 'local' && !image && (
               <p className="vs-reattach">
                 {t(
-                  'Saved bearings shown. Reattach the original plan to see the room points.',
-                  'सहेजी डिग्री दिख रही हैं। बिंदु देखने के लिए मूल नक्शा फिर लगाएँ।',
+                  'Saved geometry shown. Reattach the original image to see the background.',
+                  'सहेजे गए स्थान दिख रहे हैं। पृष्ठभूमि के लिए मूल नक्शा फिर लगाएँ।',
                 )}
               </p>
             )}
@@ -527,6 +645,23 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
             </div>
           </section>
         </div>
+        {hasPlan && (
+          <RoomCoverage
+            plan={p}
+            checks={checks}
+            areas={areas}
+            lang={lang}
+            edit={() => open('floor')}
+            show={() => {
+              setOverlay('devtas')
+              chooseField('BR')
+              setMode('place')
+              notify('')
+              compass.current?.scrollIntoView({ block: 'center' })
+            }}
+            reset={() => change({ center: midpoint(boundary(p)) })}
+          />
+        )}
         <section className="vs-print-report">
           <h2>{t('Placement details', 'स्थान का विवरण')}</h2>
           {checks.map((item, i) => (
@@ -560,16 +695,36 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
           title={book ? t('Properties', 'संपत्तियाँ') : labels[dialog!]}
           onClose={close}
           closeLabel={t('Close', 'बंद करें')}
-          wide={dialog === 'scan' || dialog === 'expand' || dialog === 'reference'}
+          wide={dialog === 'floor' || dialog === 'scan' || dialog === 'expand' || dialog === 'reference'}
         >
+          {dialog === 'floor' && (
+            <Suspense fallback={<p>{t('Opening plan…', 'नक्शा खुल रहा है…')}</p>}>
+              <FloorEditor
+                plan={p}
+                image={image}
+                initial={selected}
+                lang={lang}
+                cancel={close}
+                apply={(next, index) => {
+                  change(next)
+                  select(index)
+                  setOverlay('rooms')
+                  close()
+                }}
+              />
+            </Suspense>
+          )}
           {dialog === 'scan' && report && (
             <PlanReview
               scan={report}
               plan={p}
               suggestions={suggestions}
               lang={lang}
-              apply={(rooms, center) => {
-                change({ rooms, center })
+              apply={(rooms, center, useDetectedBounds) => {
+                const b = boundsOf(report.regions.flatMap((r) => r.outline))
+                if (useDetectedBounds && validBounds(b)) {
+                  change({ rooms, center, layout: { ...p.layout, scope: 'building', building: b } })
+                } else change({ rooms })
                 if (rooms.length > p.rooms.length) select(p.rooms.length)
                 setOverlay('rooms')
                 close()
@@ -630,6 +785,10 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
               lang={lang}
               p={p}
               submit={(north, x, y) => {
+                if (!inBounds(boundary(p), { x, y }))
+                  return setError(
+                    t('Choose a centre inside the active boundary.', 'चुनी हुई सीमा के अंदर केंद्र चुनें।'),
+                  )
                 change({ north, center: { x, y } })
                 close()
               }}
@@ -700,8 +859,8 @@ export function Vastu({ active, lang, suggestedClient, book, closeBook }: Props)
                       'नई समीक्षा में द्वार का स्थान खाली रहेगा। उदाहरण के कमरे हट जाएँगे।',
                     )
                   : t(
-                      'For a different plan, existing positions become manual bearings. Check north and centre again.',
-                      'अलग नक्शे पर पुराने स्थान डिग्री में रहेंगे। केंद्र और उत्तर फिर जाँचें।',
+                      'A different plan clears outlines and boundaries and keeps the old directions as manual bearings. Recheck north and centre.',
+                      'अलग नक्शे पर कमरे और भवन की सीमाएँ हटेंगी। पुरानी डिग्री रहेंगी। केंद्र और उत्तर फिर जाँचें।',
                     )}
               </p>
               <p className="small-note">

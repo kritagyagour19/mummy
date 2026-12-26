@@ -2,7 +2,7 @@ import type { Lang } from '../data/terms'
 import { elements, verdicts } from '../data/vastu'
 import type { Verdict } from '../core/vastu'
 
-export type OverlayMode = 'rooms' | 'zones' | 'elements' | 'off'
+export type OverlayMode = 'rooms' | 'zones' | 'elements' | 'devtas' | 'brahma' | 'off'
 export const roomColors: Record<Verdict, string> = {
   match: '#11755a',
   review: '#b83d24',
